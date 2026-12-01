@@ -264,6 +264,25 @@ const views = {
     <p class="sub">판단 실행·신청 완료는 서버가 성공했을 때만 세요. IP 원문은 저장하지 않고(날마다 바뀌는 해시), 원자료는 2일 뒤 지우고 날짜별 숫자만 남겨요. 매일 오전 9시 어제 숫자를 로그인 채널로 보내요.</p>`;
     view.querySelectorAll('[data-fdays]').forEach(b => b.onclick = () => views.funnel({ days: Number(b.dataset.fdays) }));
   },
+  // 주소 통계: 체험판 '주소로 찾기'로 고른 출발지(시·도/시·군·구/동까지만 저장, 번지·IP 없음)
+  async addresses(opt = {}) {
+    const days = [7, 30, 90, 365].includes(opt.days) ? opt.days : 30;
+    const { addresses: a } = await api(`/v1/admin/demo-addresses?days=${days}`);
+    const bar = (v, max) => `<span class="fn-bar" style="width:${Math.round(v / Math.max(1, max) * 100)}%"></span>`;
+    const share = v => a.total ? (Math.round(v / a.total * 1000) / 10) + '%' : '-';
+    const sMax = Math.max(0, ...a.bySido.map(r => r.n)), rMax = Math.max(0, ...a.regions.map(r => r.n));
+    const sido = a.bySido.map(r => `<tr><td>${esc(r.sido)}</td><td class="num"><b>${n(r.n)}</b>건</td><td class="num">${share(r.n)}</td><td style="width:40%">${bar(r.n, sMax)}</td></tr>`).join('');
+    const regions = a.regions.map((r, i) => `<tr><td class="num sub">${i + 1}</td><td>${esc([r.sido, r.sigungu, r.dong].filter(Boolean).join(' '))}</td><td class="num"><b>${n(r.n)}</b>건</td><td style="width:35%">${bar(r.n, rMax)}</td></tr>`).join('');
+    const recent = a.recent.map(r => `<tr><td class="sub">${dt(r.created_at)}</td><td>${esc([r.sido, r.sigungu, r.dong].filter(Boolean).join(' '))}</td></tr>`).join('');
+    const empty = cols => `<tr><td colspan="${cols}" class="sub">아직 기록이 없어요.</td></tr>`;
+    view.innerHTML = `<div class="tool"><h2>주소 통계</h2><div class="acts">${[7, 30, 90, 365].map(d => `<button data-adays="${d}"${d === days ? ' class="on"' : ''}>${d}일</button>`).join('')}</div></div>
+    <p class="sub">가입 없이 체험하는 화면에서 '주소로 찾기'로 고른 출발지예요. 최근 ${days}일 동안 <b>${n(a.total)}건</b>.${a.configured === false ? ' (DB 미설정)' : ''}</p>
+    <h3 style="margin-top:14px">시·도별</h3><div class="scroll"><table class="tbl"><tr><th>시·도</th><th>건수</th><th>비율</th><th></th></tr>${sido || empty(4)}</table></div>
+    <h3 style="margin-top:18px">동별 많은 순(최대 100곳)</h3><div class="scroll"><table class="tbl"><tr><th>#</th><th>지역</th><th>건수</th><th></th></tr>${regions || empty(4)}</table></div>
+    <h3 style="margin-top:18px">최근 20건</h3><div class="scroll"><table class="tbl"><tr><th>시각</th><th>지역</th></tr>${recent || empty(2)}</table></div>
+    <p class="sub">시·도/시·군·구/읍·면·동까지만 저장해요(번지·도로명·IP·기기 구분값 없음). 같은 사람이 여러 번 고르면 여러 건으로 세요.</p>`;
+    view.querySelectorAll('[data-adays]').forEach(b => b.onclick = () => views.addresses({ days: Number(b.dataset.adays) }));
+  },
   async reports() {
     const { reports } = await api('/v1/admin/reports?limit=90');
     const ST = { ok: '<span class="pill ok">정상</span>', warn: '<span class="pill warn">주의</span>', critical: '<span class="pill bad">위험</span>' };
