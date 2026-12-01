@@ -49,3 +49,7 @@
 .try .dog-pick-card.add .lock-tag { margin-top: 2px; }
 .try .agent-say.mini { margin: 4px 0 16px; }
 .try .field .ava-grid { margin-top: 0; }
+.geo-steps li { margin-bottom: 6px; }
+.geo-steps b { color: var(--ink); }
+.geo-acts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+.geo-acts .ghost { min-height: 48px; font-weight: 700; }

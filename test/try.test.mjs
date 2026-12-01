@@ -80,3 +80,14 @@ test('체험 1단계: 로그인 후 오늘 탭처럼 아이 카드(캐릭터)·�
   assert.match(j, /\$\('#dogPickCur'\)\.innerHTML = `\$\{avatar\(d\)\}/); assert.match(j, /class="ava-opt/); assert.match(j, /\.\.\.\(draft\.art \? \{ avatar: draft\.art \} : \{\}\)/);
   assert.match(j, /\$\{agentSay\(w, who\)\}/);
 });
+
+test('현재 위치: 좌표를 공개 API 로 주소 이름으로 바꿔 보여 주고, 거부·차단이면 허용 안내 창(다시 시도·주소로 찾기)', () => {
+  const j = read('try.js'), h = read('try.html');
+  assert.match(j, /api\(`\/v1\/demo\/place-name\?lat=\$\{lat\}&lon=\$\{lon\}`, \{ noAuth: true/);
+  assert.match(j, /navigator\.permissions\?\.query\(\{ name: 'geolocation' \}\)/);
+  assert.match(j, /if \(st === 'denied'\) \{ \$\('#geoMsg'\)\.textContent = ''; return openGeoHelp\(\); \}/);
+  assert.match(j, /if \(e\?\.code === 1\) \{ \$\('#geoMsg'\)\.textContent = ''; openGeoHelp\(\); return; \}/);
+  assert.match(j, /if \(st === 'prompt'\) toast\(/);
+  for (const id of ['geoDialog', 'geoRetry', 'geoAddr', 'geoClose', 'geoMsg']) assert.ok(h.includes(`id="${id}"`), id);
+  assert.match(h, /위치 사용이 허용되지 않았어요/);
+});

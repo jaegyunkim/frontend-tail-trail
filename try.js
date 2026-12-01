@@ -226,16 +226,37 @@ function setOrigin(value, label) {
   $('#tryMsg').textContent = '';
 }
 let locating = false;
-$('#btnGps').onclick = () => {
-  if (!navigator.geolocation) return toast('이 기기에서는 위치를 쓸 수 없어요. 주소로 찾아 주세요');
+/** 위치 권한 상태: granted · prompt(아직 안 물음) · denied · unknown(브라우저가 알려 주지 않음) */
+async function geoState() { try { return (await navigator.permissions?.query({ name: 'geolocation' }))?.state ?? 'unknown'; } catch { return 'unknown'; } }
+/** 위치가 허용되지 않았을 때 안내 창. 한 번 거부한 위치 권한은 브라우저가 웹페이지에서 허용 창을 다시 띄우지 못하게 막아서, 허용 방법을 안내하고 다시 시도하게 한다 */
+function openGeoHelp() { const d = $('#geoDialog'); if (!d.open) d.showModal(); }
+$('#geoClose').onclick = () => $('#geoDialog').close();
+$('#geoAddr').onclick = () => { $('#geoDialog').close(); $('#btnAddr').click(); };
+$('#geoRetry').onclick = async () => {
+  if ((await geoState()) === 'denied') { $('#geoMsg').textContent = '아직 위치가 허용되지 않았어요. 위 방법으로 허용한 뒤 다시 눌러 주세요(허용 후 새로 고침이 필요할 수 있어요).'; return; }
+  $('#geoDialog').close(); locate();
+};
+function locate() {
   if (locating) return; locating = true; $('#btnGps').disabled = true; $('#originNow').textContent = '현재 위치를 찾는 중이에요…';
   const done = () => { locating = false; $('#btnGps').disabled = false; };
-  navigator.geolocation.getCurrentPosition(p => {
-    done(); setOrigin(`${p.coords.latitude.toFixed(4)},${p.coords.longitude.toFixed(4)}`, '현재 위치');
+  navigator.geolocation.getCurrentPosition(async p => {
+    const lat = p.coords.latitude.toFixed(4), lon = p.coords.longitude.toFixed(4), coords = `${lat},${lon}`;
+    setOrigin(coords, '현재 위치'); $('#originNow').innerHTML = '<b>현재 위치</b> <span class="muted">주소를 확인하는 중이에요…</span>';
+    let label = null;
+    try { label = (await api(`/v1/demo/place-name?lat=${lat}&lon=${lon}`, { noAuth: true, timeoutMs: 10000 })).label; } catch (e) { if (e?.status === 400) { done(); origin = null; $('#originNow').textContent = '국내 위치만 안내할 수 있어요. 주소로 찾아 주세요'; return; } }
+    done(); if (origin?.value === coords) setOrigin(coords, label ? `현재 위치 · ${label}` : '현재 위치(주소를 찾지 못했어요)');
   }, e => {
     done(); $('#originNow').textContent = origin ? `${origin.label}에서 출발해요` : '아직 고르지 않았어요';
-    toast(e?.code === 1 ? '위치 권한이 없어요. 주소로 찾아 주세요' : '현재 위치를 찾지 못했어요. 다시 시도하거나 주소로 찾아 주세요');
-  }, { timeout: 8000, maximumAge: 600000 });
+    if (e?.code === 1) { $('#geoMsg').textContent = ''; openGeoHelp(); return; } // 거부(또는 기기 위치 서비스 꺼짐)
+    toast('현재 위치를 찾지 못했어요. 다시 시도하거나 주소로 찾아 주세요');
+  }, { timeout: 10000, maximumAge: 600000 });
+}
+$('#btnGps').onclick = async () => {
+  if (!navigator.geolocation) return toast('이 기기에서는 위치를 쓸 수 없어요. 주소로 찾아 주세요');
+  const st = await geoState();
+  if (st === 'denied') { $('#geoMsg').textContent = ''; return openGeoHelp(); }
+  if (st === 'prompt') toast('위치 허용 창이 뜨면 "허용"을 눌러 주세요', 5000); // 브라우저가 허용 창을 띄운다
+  locate();
 };
 let postcodeLoading = null;
 function loadPostcode() {
