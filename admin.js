@@ -2,6 +2,7 @@ import { errText } from './errors.js?v=0.1.6';
 import { ROLE_LABEL, policyText, limitsText, DAY_NOTE } from './role-policy.js?v=0.1.6';
 import { approvalMailto } from './approval-email.js?v=0.1.6';
 import { visitsHtml } from './admin-visits.js?v=0.1.6';
+import { pct } from './admin-visits.js?v=0.1.6';
 import { regResendButton, findAccountId, resendPath, resendConfirmHtml, resendDone, resendFail } from './admin-resend.js?v=0.1.6-31';
 // 꼬리길 관리자 화면(backend-go-fishing/frontend-go-fishing 운영관리와 동일 구성 + 플랜·코스 탭): 계정·세션·사용량·대화 로그·로그인/작업 기록. 관리자 계정으로 로그인한 탭에서만 동작.
 import { state, api, health, startTimer, syncAccount, setOnAuthLost, logout } from './auth.js?v=0.1.6';
@@ -232,6 +233,20 @@ const views = {
       $('#vRefresh').onclick = async () => { const b = $('#vRefresh'); b.disabled = true; b.textContent = '불러오는 중…'; await views.visits({ days }); };
     };
     draw(); visitsRedraw = draw;
+  },
+  // 체험 전환: 가입 없이 체험(try.html) → 이용 신청 완료까지 단계별 사람 수(같은 날 같은 사람 1명, 체험에서 온 사람 기준)
+  async funnel(opt = {}) {
+    const days = [7, 14, 30, 90].includes(opt.days) ? opt.days : 14;
+    const { funnel: f } = await api(`/v1/admin/funnel?days=${days}`);
+    const max = Math.max(1, ...f.funnel.map(x => x.count));
+    const rows = f.funnel.map((x, i) => `<tr><td>${i + 1}. ${esc(x.label)}</td><td class="num"><b>${n(x.count)}</b>명</td><td class="num">${x.ofPrev == null ? '-' : pct(x.ofPrev)}</td><td class="num">${x.ofTry == null ? '-' : pct(x.ofTry)}</td><td class="num sub">${x.id === 'try_view' ? '-' : n(x.all) + '명'}</td><td style="width:30%"><span class="fn-bar" style="width:${Math.round(x.count / max * 100)}%"></span></td></tr>`).join('');
+    const daily = [...f.daily].reverse().map(d => `<tr><td>${esc(d.day)}</td>${d.collected ? f.steps.map(s => `<td class="num">${n(s.id === 'try_view' ? d.steps[s.id].visitors : d.steps[s.id].fromTry)}</td>`).join('') : `<td colspan="${f.steps.length}" class="sub">집계 전</td>`}</tr>`).join('');
+    view.innerHTML = `<div class="tool"><h2>체험 전환</h2><div class="acts">${[7, 14, 30, 90].map(d => `<button data-fdays="${d}"${d === days ? ' class="on"' : ''}>${d}일</button>`).join('')}</div></div>
+    <p class="sub">가입 없이 체험하는 첫 화면에서 이용 신청 완료까지, 최근 ${days}일 동안 단계별로 몇 명이 이어졌는지예요. 같은 날 같은 사람(IP)은 1명이고, 2단계부터는 그날 체험 화면을 거친 사람만 세요. ${f.firstDay ? `${esc(f.firstDay)}부터 집계했어요.` : '아직 집계한 기록이 없어요.'}${f.configured === false ? ' (DB 미설정)' : ''}</p>
+    <div class="scroll"><table class="tbl"><tr><th>단계</th><th>체험에서 온 사람</th><th>앞 단계 대비</th><th>체험 대비</th><th>전체(체험 안 거친 사람 포함)</th><th></th></tr>${rows}</table></div>
+    <h3 style="margin-top:18px">일별</h3><div class="scroll"><table class="tbl"><tr><th>날짜</th>${f.steps.map(s => `<th>${esc(s.label)}</th>`).join('')}</tr>${daily}</table></div>
+    <p class="sub">판단 실행·신청 완료는 서버가 성공했을 때만 세요. IP 원문은 저장하지 않고(날마다 바뀌는 해시), 원자료는 2일 뒤 지우고 날짜별 숫자만 남겨요. 매일 오전 9시 어제 숫자를 로그인 채널로 보내요.</p>`;
+    view.querySelectorAll('[data-fdays]').forEach(b => b.onclick = () => views.funnel({ days: Number(b.dataset.fdays) }));
   },
   async reports() {
     const { reports } = await api('/v1/admin/reports?limit=90');

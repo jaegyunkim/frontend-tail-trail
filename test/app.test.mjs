@@ -60,7 +60,7 @@ test('출발지 고르기 상태·함수가 정의돼 있다(없으면 오늘 �
 test('관리자 화면: 어디물어와 같은 메뉴(신청 승인·AI 연결·스킬 포함)와 꼬리길 전용 플랜·코스', () => {
   const h = read('admin.html'), a = read('admin.js'), c = read('admin.css');
   const tabs = [...h.matchAll(/<button data-v="(\w+)"[^>]*>([^<]+)<\/button>/g)].map(m => [m[1], m[2]]);
-  assert.deepEqual(tabs, [['requests', '신청 승인'], ['model', 'AI 연결'], ['users', '사용자'], ['sessions', '세션'], ['usage', '사용량'], ['visits', '접속현황'], ['chats', '대화 로그'], ['logins', '로그인 기록'], ['reports', '리포트'], ['skills', '스킬'], ['plans', '플랜·코스'], ['opinions', '의견 보내기'], ['actions', '작업 기록']]);
+  assert.deepEqual(tabs, [['requests', '신청 승인'], ['model', 'AI 연결'], ['users', '사용자'], ['sessions', '세션'], ['usage', '사용량'], ['visits', '접속현황'], ['funnel', '체험 전환'], ['chats', '대화 로그'], ['logins', '로그인 기록'], ['reports', '리포트'], ['skills', '스킬'], ['plans', '플랜·코스'], ['opinions', '의견 보내기'], ['actions', '작업 기록']]);
   for (const [v] of tabs) assert.match(a, new RegExp(`(async ${v}\\(|\\b${v}\\s*[:(])`), `views.${v}`);
   assert.match(a, /\/v1\/admin\/skills/); assert.match(a, /\/v1\/admin\/model/); assert.match(a, /\/v1\/admin\/llm/); assert.match(c, /\.sk-ul/);
   assert.match(h, /id="userPageLink"[^>]*>일반 페이지로<\/a>/); assert.match(a, /textContent = '일반 페이지로'/);

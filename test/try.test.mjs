@@ -91,3 +91,20 @@ test('현재 위치: 좌표를 공개 API 로 주소 이름으로 바꿔 보여 
   for (const id of ['geoDialog', 'geoRetry', 'geoAddr', 'geoClose', 'geoMsg']) assert.ok(h.includes(`id="${id}"`), id);
   assert.match(h, /위치 사용이 허용되지 않았어요/);
 });
+
+test('전환 측정: 체험 화면 방문·베타 안내 창·신청하기 누름을 로그인 없이 보내고, 실패해도 화면에 영향 없음', () => {
+  const j = read('try.js');
+  assert.match(j, /api\('\/v1\/funnel', \{ method: 'POST', noAuth: true, keepalive: true/);
+  assert.match(j, /else step\('try_view'\)/); assert.match(j, /function openBeta\(reason\) \{\n  step\('try_lock'\);/);
+  assert.match(j, /a\[href="register\.html"\]'\)\) step\('try_cta'\)/); assert.match(j, /\.catch\(\(\) => \{\}\)/);
+});
+test('체험 판단 하루 5번: 문구에 명시, 남은 횟수 표시, 다 쓰면 서버에 보내지 않고 베타 안내, 서버 DEMO_LIMIT 도 베타 안내', () => {
+  const j = read('try.js'), h = read('try.html');
+  assert.match(h, /산책 판단 하루 5번까지예요/); assert.match(h, /id="tryLeft"/);
+  assert.match(j, /const DEMO_MAX = 5/); assert.match(j, /if \(getLeft\(\) <= 0\) \{ openBeta\(LIMIT_MSG\); return; \}/);
+  assert.match(j, /if \(err\?\.code === 'DEMO_LIMIT'\) \{ setLeft\(0\); openBeta\(LIMIT_MSG\); \}/); assert.match(j, /if \(limit\) setLeft\(limit\.left\)/);
+  assert.match(j, /베타 계정으로 계속 판단하기/);
+});
+test('관리자 체험 전환 탭: 단계별·앞 단계 대비·체험 대비·일별, 기간 선택', () => {
+  const a = read('admin.js'); assert.match(a, /async funnel\(opt = \{\}\)/); assert.match(a, /api\(`\/v1\/admin\/funnel\?days=\$\{days\}`\)/); assert.match(a, /앞 단계 대비/); assert.match(a, /체험 대비/); assert.match(a, /집계 전/);
+});

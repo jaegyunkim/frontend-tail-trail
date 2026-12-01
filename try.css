@@ -53,3 +53,5 @@
 .geo-steps b { color: var(--ink); }
 .geo-acts { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
 .geo-acts .ghost { min-height: 48px; font-weight: 700; }
+.try-left { margin: 10px 0 0; text-align: center; font-size: 13.5px; color: var(--mute); }
+.try-left b { color: var(--accent-text); }

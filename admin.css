@@ -386,3 +386,6 @@ details > summary { min-height: 44px; display: flex; align-items: center; gap: 6
   .vz-tabs button { flex: 1 0 calc(33.33% - 6px); }
 }
 @media (max-width: 340px) { .capbar { grid-template-columns: 1fr; } .tbl td { grid-template-columns: 1fr; gap: 2px; } }
+
+/* 체험 전환 막대 */
+.fn-bar { display: block; height: 10px; border-radius: 5px; background: #2F6B4F; min-width: 2px; }

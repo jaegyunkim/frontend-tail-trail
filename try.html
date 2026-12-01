@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=0.1.6-33">
-  <link rel="stylesheet" href="try.css?v=0.1.6-34">
+  <link rel="stylesheet" href="try.css?v=0.1.6-36">
 </head>
 <body>
   <div class="app try">
@@ -27,7 +27,7 @@
       <section class="try-hero" aria-label="소개">
         <p class="eyebrow">가입 없이 1분 체험</p>
         <h1>오늘 우리 아이,<br><em>나가도 될까요?</em></h1>
-        <p class="plan-lead">아이와 출발지, 날짜만 고르면 기온·노면 열기·미세먼지를 아이 기준으로 보고 시간대별로 알려 드려요. 체험은 아이 1마리, 장소 1곳까지예요.</p>
+        <p class="plan-lead">아이와 출발지, 날짜만 고르면 기온·노면 열기·미세먼지를 아이 기준으로 보고 시간대별로 알려 드려요. 체험은 아이 1마리, 장소 1곳, 산책 판단 하루 5번까지예요.</p>
       </section>
 
       <form id="tryForm" class="plan-form" autocomplete="off">
@@ -61,6 +61,7 @@
         </section>
 
         <button type="submit" id="btnTry" class="primary block">산책 판단하기</button>
+        <p id="tryLeft" class="try-left" aria-live="polite">오늘 체험 판단 5번 중 5번 남았어요</p>
         <p id="tryMsg" class="msg" role="alert"></p>
       </form>
 
@@ -109,7 +110,7 @@
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="config.js?v=0.1.6"></script>
   <script src="telemetry.js?v=0.1.6"></script>
-  <script src="try.js?v=0.1.6-34" type="module"></script>
+  <script src="try.js?v=0.1.6-36" type="module"></script>
   <script src="visit.js?v=0.1.6" type="module"></script>
 </body>
 </html>

@@ -169,8 +169,26 @@ const sel = { size: null, age: null, date: 'today' };
 let origin = null; // { value: '37.5,127.0' | '서울 성동구 성수동', label }
 let busy = false;
 
-// 베타 신청 안내 창(아이·장소 추가, 잠긴 섹션에서 열린다)
+// ---------- 체험 → 신청 전환 측정: 체험 화면 방문·베타 안내 창·'베타 테스트 신청하기' 누름(같은 날 같은 사람은 서버가 1번만 센다) ----------
+// 판단 실행·신청 완료는 서버가 성공했을 때 직접 센다. 실패해도 화면에는 아무 영향이 없다.
+const step = s => { try { api('/v1/funnel', { method: 'POST', noAuth: true, keepalive: true, timeoutMs: 5000, body: JSON.stringify({ step: s }) }).catch(() => {}); } catch { /* 무시 */ } };
+if (document.prerendering) document.addEventListener('prerenderingchange', () => step('try_view'), { once: true }); else step('try_view');
+document.addEventListener('click', e => { if (e.target.closest('a[href="register.html"]')) step('try_cta'); }, true);
+
+// ---------- 체험 산책 판단: 하루 5번(서버가 판정, 화면은 남은 횟수를 보여 주기만) ----------
+const DEMO_MAX = 5, LIMIT_MSG = `체험 산책 판단은 하루 ${DEMO_MAX}번까지예요. 베타 테스트 계정이 있으면 횟수 걱정 없이 아이별로 판단하고 기록까지 남길 수 있어요.`;
+const todayKst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+function getLeft() { try { const v = JSON.parse(localStorage.getItem('tailtrail.demoLeft') || 'null'); return v?.day === todayKst() && Number.isInteger(v.left) ? v.left : DEMO_MAX; } catch { return DEMO_MAX; } }
+function setLeft(n) { try { localStorage.setItem('tailtrail.demoLeft', JSON.stringify({ day: todayKst(), left: n })); } catch { /* 저장 못 해도 서버가 판정 */ } drawLeft(); }
+function drawLeft() {
+  const n = getLeft(), btn = $('#btnTry');
+  $('#tryLeft').innerHTML = n > 0 ? `오늘 체험 판단 <b>${DEMO_MAX}번 중 ${n}번</b> 남았어요` : `오늘 체험 판단 ${DEMO_MAX}번을 모두 썼어요 · 내일 다시 5번`;
+  if (!busy) btn.textContent = n > 0 ? '산책 판단하기' : '베타 계정으로 계속 판단하기';
+}
+
+// 베타 신청 안내 창(아이·장소 추가, 잠긴 섹션, 하루 5번 초과에서 열린다)
 function openBeta(reason) {
+  step('try_lock');
   $('#betaReason').textContent = reason;
   const d = $('#betaDialog'); if (!d.open) d.showModal();
 }
@@ -280,14 +298,16 @@ $('#btnAddr').onclick = async () => {
 $('#tryForm').onsubmit = async e => {
   e.preventDefault(); if (busy) return;
   const msg = $('#tryMsg'); msg.textContent = '';
+  if (getLeft() <= 0) { openBeta(LIMIT_MSG); return; }
   if (!sel.size || !sel.age) { msg.textContent = '아이의 크기와 나이를 골라 주세요'; return; }
   if (!origin) { msg.textContent = '출발지를 골라 주세요(현재 위치 또는 주소)'; return; }
   const btn = $('#btnTry'); busy = true; btn.disabled = true; btn.textContent = '날씨와 가까운 공원을 살피는 중…';
   try {
-    const { plan } = await api('/v1/demo/plan', { method: 'POST', noAuth: true, timeoutMs: 30000, body: JSON.stringify({ origin: origin.value, date: DATES[sel.date], dog: { name: $('#dogName').value.trim() || '우리 아이', size: sel.size, age: sel.age, flatFace: $('#dogFlat').checked, thickCoat: $('#dogCoat').checked, ...(draft.art ? { avatar: draft.art } : {}) } }) });
+    const { plan, limit } = await api('/v1/demo/plan', { method: 'POST', noAuth: true, timeoutMs: 30000, body: JSON.stringify({ origin: origin.value, date: DATES[sel.date], dog: { name: $('#dogName').value.trim() || '우리 아이', size: sel.size, age: sel.age, flatFace: $('#dogFlat').checked, thickCoat: $('#dogCoat').checked, ...(draft.art ? { avatar: draft.art } : {}) } }) });
     renderTry(plan, dogBody());
-  } catch (err) { msg.textContent = errText(err); }
-  finally { busy = false; btn.disabled = false; btn.textContent = '산책 판단하기'; }
+    if (limit) setLeft(limit.left);
+  } catch (err) { if (err?.code === 'DEMO_LIMIT') { setLeft(0); openBeta(LIMIT_MSG); } else msg.textContent = errText(err); }
+  finally { busy = false; btn.disabled = false; drawLeft(); }
 };
 
 const dogSub = d => [SIZES.find(s => s.id === d.size)?.label, AGES.find(a => a.id === d.age)?.label, d.flatFace ? '단두종' : '', d.thickCoat ? '두꺼운 털' : ''].filter(Boolean).join(' · ');
@@ -329,5 +349,5 @@ function renderTry(p, who = dogBody()) {
   $('#tryResult').querySelectorAll('[data-save]').forEach(b => b.onclick = () => openBeta(`${b.dataset.save} 베타 테스트 계정이 필요해요. 계정이 있으면 판단 기록이 남고, 꼬리일기로 산책을 모아 볼 수 있어요.`));
   $('#tryResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-drawDog();
+drawDog(); drawLeft();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
