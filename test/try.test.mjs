@@ -100,11 +100,27 @@ test('전환 측정: 체험 화면 방문·베타 안내 창·신청하기 누�
 });
 test('체험 판단 하루 5번: 문구에 명시, 남은 횟수 표시, 다 쓰면 서버에 보내지 않고 베타 안내, 서버 DEMO_LIMIT 도 베타 안내', () => {
   const j = read('try.js'), h = read('try.html');
-  assert.match(h, /산책 판단 하루 5번까지예요/); assert.match(h, /id="tryLeft"/);
+  assert.match(h, /산책 신호 확인 하루 5번까지예요/); assert.match(h, /id="tryLeft"/);
   assert.match(j, /const DEMO_MAX = 5/); assert.match(j, /if \(getLeft\(\) <= 0\) \{ openBeta\(LIMIT_MSG\); return; \}/);
   assert.match(j, /if \(err\?\.code === 'DEMO_LIMIT'\) \{ setLeft\(0\); openBeta\(LIMIT_MSG\); \}/); assert.match(j, /if \(limit\) setLeft\(limit\.left\)/);
-  assert.match(j, /베타 계정으로 계속 판단하기/);
+  assert.match(j, /베타 계정으로 계속 확인하기/);
 });
 test('관리자 체험 전환 탭: 단계별·앞 단계 대비·체험 대비·일별, 기간 선택', () => {
   const a = read('admin.js'); assert.match(a, /async funnel\(opt = \{\}\)/); assert.match(a, /api\(`\/v1\/admin\/funnel\?days=\$\{days\}`\)/); assert.match(a, /앞 단계 대비/); assert.match(a, /체험 대비/); assert.match(a, /집계 전/);
+});
+
+test('체험 의견 보내기: 로그인 의견 탭과 같은 별점·500자·하루 5번 안내, 결과 맨 아래 카드와 바닥글에서 열고, 로그인 없이 공개 API 로', () => {
+  const h = read('try.html'), j = read('try.js');
+  for (const id of ['opinionDialog', 'opinionForm', 'opinionText', 'opinionCount', 'opinionSend', 'opinionMsg', 'opinionClose', 'btnOpinion']) assert.ok(h.includes(`id="${id}"`), id);
+  assert.equal((h.match(/class="star" data-v="\d"/g) || []).length, 5); assert.match(h, /maxlength="500"/); assert.match(h, /하루 5번까지 보낼 수 있어요/); assert.match(h, /개인정보는 적지 말아 주세요/);
+  assert.match(j, /api\('\/v1\/demo\/opinion', \{ method: 'POST', noAuth: true/); assert.doesNotMatch(j, /'\/v1\/opinions'/);
+  const body = j.slice(j.indexOf('function renderTry'));
+  assert.ok(body.indexOf('data-opinion') > body.indexOf('LOCKED.map(lockedSection)'), '의견 카드는 결과(잠긴 섹션·신청 안내) 뒤');
+  assert.match(j, /\$\('#btnOpinion'\)\.onclick = openOpinion/);
+});
+
+test('버튼 문구: 딱딱한 "판단하기" 대신 "🐾 산책 신호 확인하기"(로그인 후·체험 공통)', () => {
+  const L = '🐾 산책 신호 확인하기';
+  for (const f of ['index.html', 'app.js', 'try.html', 'try.js']) assert.ok(read(f).includes(L), f);
+  for (const f of ['index.html', 'app.js', 'try.html', 'try.js']) assert.doesNotMatch(read(f), /오늘 산책 판단하기|'산책 판단하기'|>산책 판단하기</, f);
 });

@@ -1,4 +1,4 @@
-// 꼬리길 가입 없이 체험(첫 화면): 아이 1마리 → 출발지 1곳 → 날짜 → 산책 판단하기.
+// 꼬리길 가입 없이 체험(첫 화면): 아이 1마리 → 출발지 1곳 → 날짜 → 산책 신호 확인하기(서버의 산책 판단).
 // 결과는 '시간대별 판단 · 날씨 · 가까운 공원'까지만 보여 주고, 그 뒤 섹션은 제목만 두고 내용을 비워 베타 계정 신청으로 안내한다.
 // 서버(POST /v1/demo/plan)가 그 뒤 데이터를 아예 보내지 않으므로 화면에서 가린 게 아니라 원래 없는 것이다.
 // 아이 2마리째·장소 2곳째를 누르면 베타 테스트 신청 안내 창을 연다. 로그인·토큰은 쓰지 않는다.
@@ -176,14 +176,14 @@ if (document.prerendering) document.addEventListener('prerenderingchange', () =>
 document.addEventListener('click', e => { if (e.target.closest('a[href="register.html"]')) step('try_cta'); }, true);
 
 // ---------- 체험 산책 판단: 하루 5번(서버가 판정, 화면은 남은 횟수를 보여 주기만) ----------
-const DEMO_MAX = 5, LIMIT_MSG = `체험 산책 판단은 하루 ${DEMO_MAX}번까지예요. 베타 테스트 계정이 있으면 횟수 걱정 없이 아이별로 판단하고 기록까지 남길 수 있어요.`;
+const DEMO_MAX = 5, LIMIT_MSG = `산책 신호 확인 체험은 하루 ${DEMO_MAX}번까지예요. 베타 테스트 계정이 있으면 횟수 걱정 없이 아이별로 확인하고 기록까지 남길 수 있어요.`;
 const todayKst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 function getLeft() { try { const v = JSON.parse(localStorage.getItem('tailtrail.demoLeft') || 'null'); return v?.day === todayKst() && Number.isInteger(v.left) ? v.left : DEMO_MAX; } catch { return DEMO_MAX; } }
 function setLeft(n) { try { localStorage.setItem('tailtrail.demoLeft', JSON.stringify({ day: todayKst(), left: n })); } catch { /* 저장 못 해도 서버가 판정 */ } drawLeft(); }
 function drawLeft() {
   const n = getLeft(), btn = $('#btnTry');
-  $('#tryLeft').innerHTML = n > 0 ? `오늘 체험 판단 <b>${DEMO_MAX}번 중 ${n}번</b> 남았어요` : `오늘 체험 판단 ${DEMO_MAX}번을 모두 썼어요 · 내일 다시 5번`;
-  if (!busy) btn.textContent = n > 0 ? '산책 판단하기' : '베타 계정으로 계속 판단하기';
+  $('#tryLeft').innerHTML = n > 0 ? `오늘 체험 <b>${DEMO_MAX}번 중 ${n}번</b> 남았어요` : `오늘 체험 ${DEMO_MAX}번을 모두 썼어요 · 내일 다시 5번`;
+  if (!busy) btn.textContent = n > 0 ? '🐾 산책 신호 확인하기' : '베타 계정으로 계속 확인하기';
 }
 
 // 베타 신청 안내 창(아이·장소 추가, 잠긴 섹션, 하루 5번 초과에서 열린다)
@@ -201,6 +201,26 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 try { if (sessionStorage.getItem('tailtrail.auth')) location.replace('index.html'); } catch { /* 저장소를 못 읽으면 체험 그대로 */ }
 
 document.addEventListener('error', ev => { const t = ev.target; if (t?.tagName === 'IMG' && /assets\/caricatures\//.test(t.getAttribute('src') || '') && !t.dataset.fallback) { t.dataset.fallback = '1'; t.src = caricatureSrc(DEFAULT_CARICATURE); } }, true);
+
+// ---------- 의견 보내기(로그인 후 하단 '의견' 탭과 같은 별점 + 500자, 하루 5번). 아이디가 없어 서버가 IP 해시로 구분한다 ----------
+let rating = null;
+function setRating(v) { rating = rating === v ? null : v; document.querySelectorAll('#opinionDialog .star').forEach(b => { b.classList.toggle('on', !!rating && Number(b.dataset.v) <= rating); b.setAttribute('aria-pressed', String(Number(b.dataset.v) === rating)); }); }
+document.querySelectorAll('#opinionDialog .star').forEach(b => b.onclick = () => setRating(Number(b.dataset.v)));
+function openOpinion() { $('#opinionMsg').textContent = ''; const d = $('#opinionDialog'); if (!d.open) d.showModal(); }
+$('#btnOpinion').onclick = openOpinion;
+$('#opinionClose').onclick = () => $('#opinionDialog').close();
+$('#opinionText').addEventListener('input', () => { $('#opinionCount').textContent = `${$('#opinionText').value.length}/500`; });
+$('#opinionForm').onsubmit = async e => {
+  e.preventDefault(); const text = $('#opinionText').value.trim(), m = $('#opinionMsg');
+  if (!text) { m.textContent = '의견을 한 줄이라도 적어 주세요.'; return; }
+  $('#opinionSend').disabled = true; m.textContent = '';
+  try {
+    await api('/v1/demo/opinion', { method: 'POST', noAuth: true, timeoutMs: 15000, body: JSON.stringify({ rating, text }) });
+    $('#opinionText').value = ''; $('#opinionCount').textContent = '0/500'; rating = null; setRating(null); $('#opinionDialog').close();
+    toast('소중한 의견 감사합니다! 더 나은 꼬리길로 보답할게요.');
+  } catch (err) { m.textContent = errText(err) || '의견을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
+  finally { $('#opinionSend').disabled = false; }
+};
 
 // ---------- 칩 ----------
 function chips(el, items, current, onPick) {
@@ -344,8 +364,10 @@ function renderTry(p, who = dogBody()) {
       <p>산책 코스, 가까운 동물병원·응급, 미용, 애견샵과 동반 가능 장소까지 전부 보여 드려요. 아이를 최대 5마리까지, 자주 걷는 곳도 저장할 수 있어요.</p>
       <a class="primary block try-cta" href="register.html">베타 테스트 신청하기</a>
       <a class="try-login-link" href="index.html?login=1">이미 계정이 있어요 · 로그인</a></section>
+    <section class="try-op-card" aria-label="의견 보내기"><div><b>체험해 보니 어땠나요?</b><p>좋았던 점, 아쉬운 점을 알려 주시면 꼬리길을 고치는 데 바로 써요.</p></div><button type="button" class="act" data-opinion>💬 의견 보내기</button></section>
     <div class="sources">${(p.sources ?? []).map(x => `<span class="${x.status === 'ok' ? '' : 'bad'}">${esc(x.provider)} ${x.status === 'ok' ? '✓' : esc(x.status)}</span>`).join('')}<p>${esc(p.attribution)}</p></div>`;
   $('#tryResult').querySelectorAll('[data-lock]').forEach(b => b.onclick = () => openBeta(`'${b.dataset.lock}'부터는 베타 테스트 계정으로 볼 수 있어요. 신청하면 관리자가 승인한 뒤 이메일로 임시 비밀번호를 보내 드려요.`));
+  $('#tryResult').querySelector('[data-opinion]').onclick = openOpinion;
   $('#tryResult').querySelectorAll('[data-save]').forEach(b => b.onclick = () => openBeta(`${b.dataset.save} 베타 테스트 계정이 필요해요. 계정이 있으면 판단 기록이 남고, 꼬리일기로 산책을 모아 볼 수 있어요.`));
   $('#tryResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

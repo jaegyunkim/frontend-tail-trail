@@ -55,3 +55,11 @@
 .geo-acts .ghost { min-height: 48px; font-weight: 700; }
 .try-left { margin: 10px 0 0; text-align: center; font-size: 13.5px; color: var(--mute); }
 .try-left b { color: var(--accent-text); }
+/* 의견 보내기: 결과 맨 아래 카드 · 바닥글 링크 */
+.try-op-card { margin-top: 14px; display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow); }
+.try-op-card > div { flex: 1; min-width: 0; }
+.try-op-card b { font-size: 15.5px; color: var(--ink); }
+.try-op-card p { margin: 4px 0 0; font-size: 13px; color: var(--mute); line-height: 1.5; }
+.try-op-card .act { flex: none; }
+.try-op-link { background: none; border: 0; padding: 0; min-height: 0; color: var(--accent-text); font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer; }
+#opinionDialog textarea { width: 100%; }

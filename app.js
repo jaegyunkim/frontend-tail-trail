@@ -389,7 +389,7 @@ $('#planForm').onsubmit = async e => {
     const r = await api('/v1/plans', { method: 'POST', body: JSON.stringify({ origin, date: dateValue(), dogId: sel.dogId ?? undefined }), timeoutMs: 60000 });
     lastPlan = r; renderPlan(r); refreshUsage();
   } catch (err) { $('#planResult').innerHTML = `<p class="msg">${esc(errText(err))}</p>`; }
-  finally { clearInterval(tick); planning = false; btn.textContent = '오늘 산책 판단하기'; renderQuota(); }
+  finally { clearInterval(tick); planning = false; btn.textContent = '🐾 산책 신호 확인하기'; renderQuota(); }
 };
 
 // ---------- 산책 예정일의 날씨 카드(캔바 시안 v0.4.18): 상태 칩 + 팁 + 시간별 예보 칸(카드 너비를 고르게 채움) ----------
