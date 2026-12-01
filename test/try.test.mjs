@@ -165,3 +165,9 @@ test('결과 공유: 이미지 카드(1080×1350, 브라우저에서 그림)·�
   assert.match(j, /참고 정보예요 · 노면 온도는 추정값/); // 이미지에도 참고 정보 표시
   assert.doesNotMatch(j.slice(j.indexOf('export async function drawShareCard'), j.indexOf('async function shareResult')), /fetch\(|api\(/, '이미지는 외부로 보내지 않음');
 });
+
+test('중기예보 추정 시간대 표시: 막대 제목과 판단 근거에 추정임을 밝힌다(로그인 후·체험 같은 문구)', async () => {
+  for (const f of ['app.js', 'try.js']) assert.match(read(f), /\$\{hourly\[0\]\?\.estimated \? '오전·오후 예보로 추정 · ' : ''\}/, f);
+  const { basisRows } = await import('../basis.js');
+  assert.match(basisRows({ ahead: 4, weather: { mid: { tmFc: '202612010600' } } })[0][1], /오전·오후 예보로 시간대를 추정했어요/);
+});

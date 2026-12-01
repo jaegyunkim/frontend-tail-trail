@@ -2,7 +2,7 @@ import { mountShelter } from './shelter.js?v=0.1.6-25';
 import { ROLE_LABEL, DAY_NOTE, policyText, nextLoginText } from './role-policy.js?v=0.1.6';
 // 꼬리길 모바일 웹. 로그인·세션은 frontend-book-walking/auth.js(= frontend-go-fishing/auth.js)를 그대로 쓴다(토큰은 sessionStorage, 서버가 만료 최종 판단).
 import { errText } from './errors.js?v=0.1.6';
-import { basisBox } from './basis.js?v=0.1.6-33';
+import { basisBox } from './basis.js?v=0.1.6-47';
 import { state, api, health, login, logout, startTimer, setOnAuthLost, setOnMustChange, saveAuth, syncAccount, remaining, sessionMinutes, loginQuota } from './auth.js?v=0.1.6';
 
 const $ = s => document.querySelector(s);
@@ -433,7 +433,7 @@ const nearSection = (arr, title, note = '') => arr?.length ? `<div class="sec"><
 function hourBars(hourly, window) {
   if (!hourly?.length) return '';
   const LV = { ok: '좋음', warn: '주의', bad: '위험' };
-  return `<section class="hour-bars" aria-label="시간대별 산책 판단"><h3>시간대별 판단 <small>${window ? `추천 ${esc(window.from)}~${esc(window.to)}` : '시간대 추천 없음'}</small></h3>
+  return `<section class="hour-bars" aria-label="시간대별 산책 판단"><h3>시간대별 판단 <small>${hourly[0]?.estimated ? '오전·오후 예보로 추정 · ' : ''}${window ? `추천 ${esc(window.from)}~${esc(window.to)}` : '시간대 추천 없음'}</small></h3>
     <!-- 40° 이상일 때만 노면 추정 숫자를 보이는 것은 표시 조건일 뿐 위험 판정선이 아니다(판정·색은 서버 level) -->
     <div class="hb-row" style="--n:${hourly.length}">${hourly.map(h => `<div class="hb lv-${esc(h.level)}" title="${esc(h.time)} ${esc(LV[h.level])} ${esc(h.reasons.join(', '))}"><span class="hb-t">${h.hour}</span><i></i><b>${h.temp ?? '-'}°</b>${h.pavement != null && h.pavement >= 40 ? `<em>${h.pavement}°</em>` : '<em></em>'}</div>`).join('')}</div>
     <p class="muted small-text">아래 작은 숫자는 노면 온도 추정값이에요(기온·하늘 상태로 계산, 실측 아님). 색: <span class="lg ok">좋음</span> <span class="lg warn">주의</span> <span class="lg bad">위험</span></p></section>`;

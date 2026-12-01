@@ -10,7 +10,7 @@ const kstStamp = iso => { const t = Date.parse(iso ?? ''); return Number.isFinit
 export function basisRows(p) {
   const wx = p.weather ?? {}, rows = [];
   if (wx.short?.base) rows.push(['날씨', `기상청 단기예보${stamp(wx.short.base) ? ` · ${stamp(wx.short.base)} 발표` : ''}`]);
-  else if (wx.mid?.tmFc) rows.push(['날씨', `기상청 중기예보${stamp(wx.mid.tmFc) ? ` · ${stamp(wx.mid.tmFc)} 발표` : ''} (하루 단위라 시간대 판단이 거칠어요)`]);
+  else if (wx.mid?.tmFc) rows.push(['날씨', `기상청 중기예보${stamp(wx.mid.tmFc) ? ` · ${stamp(wx.mid.tmFc)} 발표` : ''} (오전·오후 예보로 시간대를 추정했어요. 시간별 예보보다 덜 정확해요)`]);
   else rows.push(['날씨', '예보를 받지 못해 판단이 부정확할 수 있어요']);
   if (wx.air) rows.push(['미세먼지', `에어코리아 ${wx.air.station ?? ''}${stamp(wx.air.time) ? ` · ${stamp(wx.air.time)} 측정` : ''} (실시간 측정값, 검증 전 자료)`]);
   else rows.push(['미세먼지', (p.ahead ?? 0) > 1 ? '모레부터는 미세먼지 측정값이 없어 반영하지 않았어요' : '측정값을 받지 못해 반영하지 않았어요']);
