@@ -436,11 +436,11 @@ function renderTry(p, who = dogBody()) {
     ${LOCKED.map(lockedSection).join('')}
     <section class="try-cta-card" aria-label="베타 테스트 신청"><h3>여기부터는 베타 계정으로 볼 수 있어요</h3>
       <p>산책 코스, 가까운 동물병원·응급, 미용, 애견샵과 동반 가능 장소까지 전부 보여 드려요. 아이를 최대 5마리까지, 자주 걷는 곳도 저장할 수 있어요.</p>
-      <a class="primary block try-cta" href="register.html">베타 테스트 신청하기</a>
+      <a class="primary block try-cta" href="register.html">베타 테스트 바로 가입하기</a>
       <a class="try-login-link" href="index.html?login=1">이미 계정이 있어요 · 로그인</a></section>
     <section class="try-op-card" aria-label="의견 보내기"><div><b>체험해 보니 어땠나요?</b><p>좋았던 점, 아쉬운 점을 알려 주시면 꼬리길을 고치는 데 바로 써요.</p></div><button type="button" class="act" data-opinion>💬 의견 보내기</button></section>
     <div class="sources">${(p.sources ?? []).map(x => `<span class="${x.status === 'ok' ? '' : 'bad'}">${esc(x.provider)} ${x.status === 'ok' ? '✓' : esc(x.status)}</span>`).join('')}<p>${esc(p.attribution)}</p></div>`;
-  $('#tryResult').querySelectorAll('[data-lock]').forEach(b => b.onclick = () => openBeta(`'${b.dataset.lock}'부터는 베타 테스트 계정으로 볼 수 있어요. 신청하면 관리자가 승인한 뒤 이메일로 임시 비밀번호를 보내 드려요.`));
+  $('#tryResult').querySelectorAll('[data-lock]').forEach(b => b.onclick = () => openBeta(`'${b.dataset.lock}'부터는 베타 테스트 계정으로 볼 수 있어요. 1분이면 바로 가입하고 이어서 쓸 수 있어요.`));
   $('#tryResult').querySelector('[data-opinion]').onclick = openOpinion;
   $('#tryResult').querySelector('[data-share-img]').onclick = () => shareResult(p, who);
   $('#tryResult').querySelector('[data-share-link]').onclick = shareLink;

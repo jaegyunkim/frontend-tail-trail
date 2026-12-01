@@ -62,10 +62,14 @@ test('판단 근거: 예보 발표·미세먼지 측정 시각과 출처, 노면
   for (const f of ['app.js', 'try.js']) assert.match(read(f), /\$\{basisBox\(p\)\}/, f);
 });
 test('체험 결과의 저장·꼬리일기 버튼은 베타 계정 안내로', () => { const j = read('try.js'); assert.match(j, /data-save="결과를 저장/); assert.match(j, /querySelectorAll\('\[data-save\]'\)\.forEach\(b => b\.onclick = \(\) => openBeta\(/); });
-test('이용 신청: 신청 뒤 흐름·예상 승인 시간(보통 하루 안)·베타 혜택, 돌아가기는 로그인 화면으로', () => {
-  const r = read('register.html');
-  assert.match(r, /class="reg-flow"/); assert.match(r, /보통 하루 안에/); assert.match(r, /베타 계정으로 쓸 수 있는 것/);
+test('즉시 가입 화면: 비밀번호·확인 칸, 바로 가입 안내·베타 혜택, 가입되면 바로 로그인해 앱으로, 돌아가기는 로그인 화면으로', () => {
+  const r = read('register.html'), j = read('register.js');
+  assert.match(r, /class="reg-flow"/); assert.match(r, /<b>바로 가입<\/b>되고 자동으로 로그인돼요/); assert.match(r, /베타 계정으로 쓸 수 있는 것/); assert.doesNotMatch(r, /보통 하루 안에|임시 비밀번호/);
+  assert.match(r, /<input name="password" type="password" minlength="10"[^>]*autocomplete="new-password"/); assert.match(r, /<input name="password2" type="password"/);
   assert.match(r, /href="index\.html\?login=1">로그인 화면으로 돌아가기/); assert.match(r, /href="try\.html"/);
+  assert.match(j, /if\(pw!==pw2\)\{feedback\('비밀번호 확인이 같지 않아요/); assert.match(j, /delete fields\.password2/);
+  assert.match(j, /if\(out\.joined\)\{[\s\S]*?await login\(fields\.loginId\.trim\(\)\.toLowerCase\(\),fields\.password\);location\.replace\('index\.html'\)/);
+  for (const f of ['try.html', 'try.js', 'index.html']) assert.doesNotMatch(read(f), /관리자가 승인한 뒤 이메일로 임시 비밀번호/, f);
 });
 
 test('체험 캐릭터: app.js 의 캐릭터 표·매칭 코드와 한 글자도 다르지 않다', () => {

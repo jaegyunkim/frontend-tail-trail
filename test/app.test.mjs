@@ -74,7 +74,7 @@ test('글을 쓰는 모든 입력칸에 ⓧ(동그라미 안 x) 전체 지우기
   for (const id of ['loginId', 'loginPw', 'pwCur', 'pwNew', 'pwNew2', 'placeInput', 'dogName', 'diaryPlace', 'diaryNote', 'opinionText']) {
     assert.match(h, new RegExp(`<span class="clearable[^"]*"><(?:input|textarea) id="${id}"[^>]*data-clearable[^>]*>(?:[^<]*</textarea>)?<button type="button" class="clear-btn"[^>]*hidden><svg[^>]*><circle cx="10" cy="10" r="9"/><path d="M7 7l6 6M13 7l-6 6"/>`), id);
   }
-  assert.equal((r.match(/class="clear-btn"/g) || []).length, 2); assert.match(read('register.js'), /input\[data-clearable\]/);
+  assert.equal((r.match(/class="clear-btn"/g) || []).length, 4); // 이메일·닉네임·비밀번호·비밀번호 확인 assert.match(read('register.js'), /input\[data-clearable\]/);
   assert.match(read('app.js'), /diaryForm'\)\.reset\(\); syncClearButtons\(\)/);
   assert.match(read('style.css'), /\.clearable input\[type="number"\]::-webkit-inner-spin-button/);
 });
