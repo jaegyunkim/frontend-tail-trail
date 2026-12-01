@@ -199,6 +199,8 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 
 // 이미 로그인한 사람은 체험이 아니라 앱으로
 try { if (sessionStorage.getItem('tailtrail.auth')) location.replace('index.html'); } catch { /* 저장소를 못 읽으면 체험 그대로 */ }
+// 로그인 화면에서 직접 로그아웃하고 온 경우: 한 번 알려 주고 주소에서 표시를 지운다(새로 고침해도 다시 뜨지 않게)
+if (new URLSearchParams(location.search).has('logout')) { history.replaceState(null, '', location.pathname); setTimeout(() => toast('로그아웃했어요. 다시 쓰려면 오른쪽 위 로그인을 눌러 주세요.', 4500), 300); }
 
 document.addEventListener('error', ev => { const t = ev.target; if (t?.tagName === 'IMG' && /assets\/caricatures\//.test(t.getAttribute('src') || '') && !t.dataset.fallback) { t.dataset.fallback = '1'; t.src = caricatureSrc(DEFAULT_CARICATURE); } }, true);
 

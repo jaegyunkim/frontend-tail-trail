@@ -14,14 +14,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=0.1.6-33">
+  <link rel="stylesheet" href="style.css?v=0.1.6-43">
   <!-- app.js 가 가져오는 모듈을 미리 받는다(주소는 import 와 똑같이) -->
-  <link rel="modulepreload" href="app.js?v=0.1.6-39"><link rel="modulepreload" href="auth.js?v=0.1.6"><link rel="modulepreload" href="shelter.js?v=0.1.6-25"><link rel="modulepreload" href="errors.js?v=0.1.6"><link rel="modulepreload" href="role-policy.js?v=0.1.6">
+  <link rel="modulepreload" href="app.js?v=0.1.6-41"><link rel="modulepreload" href="auth.js?v=0.1.6"><link rel="modulepreload" href="shelter.js?v=0.1.6-25"><link rel="modulepreload" href="errors.js?v=0.1.6"><link rel="modulepreload" href="role-policy.js?v=0.1.6">
 </head>
 <body>
   <!-- 로그인 -->
-  <section id="loginView" class="login-view" hidden>
-    <div class="login-card">
+  <section id="loginView" class="login-view app-frame" hidden>
+    <header class="top"><a class="brand" href="try.html" aria-label="꼬리길 첫 화면(체험)으로"><img src="assets/icon.svg" alt="" width="30" height="30"><div><b>꼬리길</b><small>TailTrail</small></div></a><div class="top-right"><a class="try-login" href="try.html">체험하기</a></div></header>
+    <main><div class="login-card">
       <img class="login-hero" src="assets/login-hero.svg?v=0.1.6-4" alt="" width="420" height="150">
       <p class="eyebrow">TAILTRAIL · 강아지 산책</p>
       <h1 class="login-title">오늘 우리 아이,<br><em>나가도 될까요?</em></h1>
@@ -39,7 +40,7 @@
         <li>산책 판단 기록은 서비스 개선과 운영을 위해 30일간 보관돼요. 우리 아이 정보·꼬리일기·자주 걷는 곳은 직접 지울 때까지 보관돼요. 아이 사진과 정확한 집 주소는 받지 않아요.</li>
         <li>로그인 직후 위치 사용을 허용하시면 로그인 기록 확인을 위해 대략적인 위치(약 100m 단위)를 30일간 보관해요. 허용하지 않아도 그대로 이용할 수 있어요.</li>
       </ul></details>
-    </div>
+    </div></main>
   </section>
 
   <!-- 첫 로그인 비밀번호 변경 -->
@@ -193,7 +194,7 @@
   </div>
   <script src="config.js?v=0.1.6"></script>
   <script src="telemetry.js?v=0.1.6"></script>
-  <script src="app.js?v=0.1.6-39" type="module"></script>
+  <script src="app.js?v=0.1.6-41" type="module"></script>
   <script src="visit.js?v=0.1.6" type="module"></script>
 </body>
 </html>

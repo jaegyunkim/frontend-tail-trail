@@ -90,7 +90,7 @@ export async function login(loginId, password) {
 }
 export async function logout(reason = 'logout') {
   const a = state.auth; saveAuth(null);
-  if (a?.token) fetch(state.api + '/v1/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${a.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }) }).catch(() => {});
+  if (a?.token) fetch(state.api + '/v1/auth/logout', { method: 'POST', keepalive: true, headers: { Authorization: `Bearer ${a.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }) }).catch(() => {});
 }
 /** 1초 타이머: 표시 갱신, 60초 전 경고, 0초 자동 로그아웃. 탭이 다시 보일 때 즉시 확인. */
 export function startTimer(el, { onWarn, onExpire }) {

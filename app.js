@@ -920,7 +920,10 @@ document.querySelectorAll('input[data-clearable], textarea[data-clearable]').for
 // 값을 코드로 넣은 뒤(저장된 아이디 등) ⓧ 표시를 맞춘다. 함수 선언이라 모듈 초기화 순서와 무관
 function syncClearButtons() { document.querySelectorAll('input[data-clearable], textarea[data-clearable]').forEach(inp => { const b = inp.parentElement.querySelector('.clear-btn'); if (b) b.hidden = !inp.value; }); }
 let ending = false;
-function endSession(msg, reason = 'logout') { if (ending) return; ending = true; recReset(); refreshShelter = null; firstShelterOrigin = null; $('#shelterRoot').replaceWith($('#shelterRoot').cloneNode(false)); places = []; $('#origin').value = ''; here = null; originRevision++; locating = false; go('plan'); logout(reason); lastPlan = null; $('#planResult').innerHTML = ''; dogs = []; sel.dogId = null; showLogin(msg); ending = false; }
+function endSession(msg, reason = 'logout') { if (ending) return; ending = true; recReset(); refreshShelter = null; firstShelterOrigin = null; $('#shelterRoot').replaceWith($('#shelterRoot').cloneNode(false)); places = []; $('#origin').value = ''; here = null; originRevision++; locating = false; go('plan'); logout(reason); lastPlan = null; $('#planResult').innerHTML = ''; dogs = []; sel.dogId = null; showLogin(msg); ending = false;
+  // 직접 로그아웃하면 첫 화면(가입 없이 체험)으로. 이용 시간 끝·15분 미사용·세션 끊김은 다시 로그인하도록 로그인 화면에 남긴다
+  if (reason === 'logout') location.replace('try.html?logout=1');
+}
 async function showApp() {
   $('#loginView').hidden = true; $('#appView').hidden = false;
   if (!dogOptions.sizes.length) { try { dogOptions = await api('/v1/dog-options', { noAuth: true }); } catch { /* 기본 선택지 없이도 오늘 판단은 가능 */ } }

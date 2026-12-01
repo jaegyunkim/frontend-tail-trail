@@ -124,3 +124,23 @@ test('버튼 문구: 딱딱한 "판단하기" 대신 "🐾 산책 신호 확인�
   for (const f of ['index.html', 'app.js', 'try.html', 'try.js']) assert.ok(read(f).includes(L), f);
   for (const f of ['index.html', 'app.js', 'try.html', 'try.js']) assert.doesNotMatch(read(f), /오늘 산책 판단하기|'산책 판단하기'|>산책 판단하기</, f);
 });
+
+test('직접 로그아웃하면 체험판으로(로그아웃 알림은 페이지를 옮겨도 끝까지 보냄), 자동 로그아웃은 로그인 화면에 남는다', () => {
+  const a = read('app.js'), au = read('auth.js'), j = read('try.js');
+  assert.match(a, /if \(reason === 'logout'\) location\.replace\('try\.html\?logout=1'\)/);
+  assert.match(a, /endSession\('로그아웃했어요\.'\)/); // 로그아웃 버튼 = 기본 reason 'logout'
+  for (const r of ['idle', 'expired', 'lost']) assert.match(a, new RegExp(`endSession\\([^\\n]*'${r}'\\)`), r);
+  assert.match(au, /'\/v1\/auth\/logout', \{ method: 'POST', keepalive: true/);
+  assert.match(j, /has\('logout'\)\) \{ history\.replaceState/);
+});
+
+test('화면 틀 통일: 로그인·이용 신청·체험·로그인 후 앱이 같은 머리줄(header.top)·같은 본문(main)·같은 최대 폭(640px)·같은 큰 제목 크기', () => {
+  const idx = read('index.html'), reg = read('register.html'), tr = read('try.html'), css = read('style.css');
+  const login = idx.slice(idx.indexOf('<section id="loginView"'), idx.indexOf('</section>', idx.indexOf('<section id="loginView"')));
+  assert.match(login, /class="login-view app-frame"/); assert.match(login, /<header class="top"><a class="brand"/); assert.match(login, /<main><div class="login-card">/);
+  assert.match(reg, /<div class="login-view app-frame"><header class="top"><a class="brand"/); assert.match(reg, /<main><section class="login-card">/);
+  assert.match(tr, /<div class="app try">\s*<header class="top">/);
+  assert.match(css, /\.login-view\.app-frame \{ display: block; min-height: 100vh; max-width: 640px; margin: 0 auto; padding: 0;/); assert.match(css, /\.app \{ max-width: 640px;/);
+  assert.match(css, /\.try-hero h1, \.login-card h1, \.login-card h1\.login-title \{ font-size: 34px;/);
+  const v = f => read(f).match(/style\.css\?v=([\d.-]+)/)[1]; assert.equal(v('index.html'), v('try.html')); assert.equal(v('index.html'), v('register.html'));
+});
