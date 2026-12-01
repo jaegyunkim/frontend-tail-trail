@@ -224,6 +224,77 @@ $('#opinionForm').onsubmit = async e => {
   finally { $('#opinionSend').disabled = false; }
 };
 
+// ---------- 인스타그램 공유: 결과 이미지 카드(1080×1350, 피드·스토리) · 링크 공유/복사 ----------
+// 이미지는 브라우저에서 바로 그린다(서버·외부 서비스로 보내지 않음). 휴대폰은 공유 창(인스타그램·카카오톡 등), 컴퓨터는 이미지 저장.
+const SHARE_URL = (window.TAILTRAIL_PUBLIC_URL || 'https://jaegyunkim.github.io/frontend-tail-trail/') + 'try.html?from=share';
+const SIG_COLOR = { go: '#2F6B4F', caution: '#A86A12', indoor: '#B4443A' };
+const FONT = "'Pretendard Variable', Pretendard, 'Noto Sans KR', -apple-system, sans-serif";
+const loadImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+/** 한 줄 너비를 넘으면 줄바꿈(한국어는 글자 단위), 최대 줄 수를 넘으면 … */
+function wrapText(ctx, text, maxW, maxLines) {
+  const lines = []; let cur = '';
+  for (const ch of String(text)) { if (ctx.measureText(cur + ch).width > maxW && cur) { lines.push(cur); cur = ch.trimStart(); } else cur += ch; }
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/.$/, '…'); }
+  return lines;
+}
+export async function drawShareCard(p, who) {
+  try { await document.fonts?.ready; } catch { /* 기본 글꼴로 */ }
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const w = p.walk, gc = GC[w.gate] ?? 'caution', color = SIG_COLOR[gc];
+  const round = (X, Y, w2, h2, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w2, h2, r) : x.rect(X, Y, w2, h2); };
+  x.fillStyle = '#F7F5EF'; x.fillRect(0, 0, W, H);
+  // 위: 신호 색 띠 + 신호등
+  x.fillStyle = color; round(60, 60, W - 120, 300, 48); x.fill();
+  [['#E5534B', 0], ['#F2C14E', 1], ['#3FB27F', 2]].forEach(([col, i]) => { x.beginPath(); x.arc(150 + i * 70, 140, 24, 0, Math.PI * 2); x.fillStyle = ({ go: 2, caution: 1, indoor: 0 })[gc] === i ? col : 'rgba(255,255,255,.25)'; x.fill(); });
+  x.fillStyle = '#fff'; x.font = `800 30px ${FONT}`; x.fillText('꼬리길 · 오늘의 산책 신호', 370, 150);
+  x.font = `900 76px ${FONT}`; x.fillText(SIGNAL_LABEL[gc] ?? w.gateName, 110, 290);
+  // 아이 캐릭터 + 이름
+  const img = await loadImg(caricatureSrc(characterFor(who).art));
+  x.fillStyle = '#FFFFFF'; round(60, 400, W - 120, 560, 48); x.fill();
+  if (img) { x.save(); x.beginPath(); x.arc(220, 560, 110, 0, Math.PI * 2); x.closePath(); x.fillStyle = '#F3EEE4'; x.fill(); x.clip(); x.drawImage(img, 110, 450, 220, 220); x.restore(); }
+  x.fillStyle = '#1F2A24'; x.font = `900 52px ${FONT}`; x.fillText(who.name || '우리 아이', 370, 535);
+  x.fillStyle = '#5F6B64'; x.font = `600 32px ${FONT}`; x.fillText(dogSub(who), 370, 590);
+  x.fillStyle = '#1F2A24'; x.font = `800 46px ${FONT}`;
+  const hl = wrapText(x, w.headline, W - 240, 2); hl.forEach((l, i) => x.fillText(l, 110, 760 + i * 62));
+  x.fillStyle = '#5F6B64'; x.font = `600 30px ${FONT}`; x.fillText(`${p.dateLabel} · ${p.place}`.slice(0, 40), 110, 760 + hl.length * 62 + 22); // 날짜는 문장 바로 아래
+  // 숫자 3칸
+  const s = p.weather.short, temp = s?.temp ? `${s.temp.min}~${s.temp.max}°` : p.weather.mid?.temp?.min != null ? `${p.weather.mid.temp.min}~${p.weather.mid.temp.max}°` : '-';
+  [[String(w.score), w.gate === 'time' ? '추천 시간 점수' : '산책 점수'], [w.minutes ? `${w.minutes}분` : '-', '알맞은 산책'], [w.window ? `${w.window.from}~` : temp, w.window ? '추천 시작' : '기온']].forEach(([v, l], i) => {
+    const X = 60 + i * 330; x.fillStyle = '#FFFFFF'; round(X, 1000, 300, 170, 36); x.fill();
+    x.fillStyle = i === 0 ? color : '#1F2A24'; x.font = `900 58px ${FONT}`; x.textAlign = 'center'; x.fillText(v, X + 150, 1085); x.fillStyle = '#5F6B64'; x.font = `600 26px ${FONT}`; x.fillText(l, X + 150, 1135); x.textAlign = 'left';
+  });
+  // 아래: 초대 문구 + 주소 + 참고 안내
+  x.fillStyle = '#24553F'; x.font = `800 36px ${FONT}`; x.textAlign = 'center'; x.fillText('우리 아이도 가입 없이 1분이면 확인해요 🐾', W / 2, 1238);
+  x.fillStyle = '#5F6B64'; x.font = `600 26px ${FONT}`; x.fillText('jaegyunkim.github.io/frontend-tail-trail', W / 2, 1284);
+  x.font = `500 21px ${FONT}`; x.fillText('날씨 자료로 계산한 참고 정보예요 · 노면 온도는 추정값', W / 2, 1322); x.textAlign = 'left';
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+async function shareResult(p, who) {
+  const btn = $('#tryResult [data-share-img]'); if (btn) btn.disabled = true;
+  try {
+    const blob = await drawShareCard(p, who); if (!blob) throw new Error('이미지를 만들지 못했어요');
+    const file = new File([blob], '꼬리길-산책신호.png', { type: 'image/png' });
+    const text = `${who.name || '우리 아이'} 오늘 산책 신호: ${SIGNAL_LABEL[GC[p.walk.gate] ?? 'caution']} 🐾 우리 아이도 확인해 보세요`;
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: '꼬리길 산책 신호', text: `${text} ${SHARE_URL}` }); step('try_share'); } catch (e) { if (e?.name !== 'AbortError') throw e; }
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      step('try_share'); toast('이미지를 저장했어요. 인스타그램 피드·스토리에 올려 보세요!', 4500);
+    }
+  } catch (e) { toast(errText(e) || '이미지를 만들지 못했어요. 링크 공유를 이용해 주세요'); }
+  finally { if (btn) btn.disabled = false; }
+}
+async function shareLink() {
+  const data = { title: '꼬리길 · 오늘 우리 아이, 나가도 될까요?', text: '가입 없이 1분, 우리 아이 산책 신호를 확인해 보세요 🐾', url: SHARE_URL };
+  try {
+    if (navigator.share) { await navigator.share(data); step('try_share'); return; }
+    await navigator.clipboard.writeText(SHARE_URL); step('try_share'); toast('링크를 복사했어요. 인스타그램 DM·카카오톡에 붙여 넣어 보세요!');
+  } catch (e) { if (e?.name !== 'AbortError') toast('링크를 복사하지 못했어요: ' + SHARE_URL, 6000); }
+}
+// 공유 링크로 들어온 방문은 따로 센다(같은 날 같은 사람 1번). 주소에서 표시는 지운다
+if (new URLSearchParams(location.search).get('from') === 'share') { step('share_view'); history.replaceState(null, '', location.pathname); }
+
 // ---------- 칩 ----------
 function chips(el, items, current, onPick) {
   el.innerHTML = items.map(i => `<button type="button" class="chip${i.sub ? ' two' : ''}" role="radio" aria-checked="${i.id === current}" data-id="${esc(i.id)}">${i.sub ? `<span class="chip-main">${esc(i.label)}</span><span class="chip-sub">${esc(i.sub)}</span>` : esc(i.label)}</button>`).join('');
@@ -349,6 +420,7 @@ function renderTry(p, who = dogBody()) {
       <h2>${esc(w.headline)}</h2><p class="dh-sub">${esc(p.dateLabel)} · ${esc(p.place)}${w.minutes ? ` · 알맞은 산책 ${w.minutes}분` : ''}</p>
       <p class="dh-dog">🐕 ${esc(w.dog.name)} · ${esc(dogSub(w.dog))} · ${esc(w.gateName)}</p></section>
     ${agentSay(w, who)}
+    <div class="actions try-share"><button type="button" class="act" data-share-img>📸 결과 이미지로 공유</button><button type="button" class="act" data-share-link>🔗 링크 공유</button></div>
     <div class="metric-strip">
       <div class="metric"><div class="metric-num ${gc}">${w.score}</div><div class="metric-label">${w.gate === 'time' ? '추천 시간 점수' : '산책 점수'}</div></div>
       <div class="metric"><div class="metric-num">${s?.temp ? `${s.temp.min}~${s.temp.max}°` : p.weather.mid?.temp?.min != null ? `${p.weather.mid.temp.min}~${p.weather.mid.temp.max}°` : '-'}</div><div class="metric-label">${esc(p.dateLabel.slice(5))} 기온</div></div>
@@ -370,6 +442,8 @@ function renderTry(p, who = dogBody()) {
     <div class="sources">${(p.sources ?? []).map(x => `<span class="${x.status === 'ok' ? '' : 'bad'}">${esc(x.provider)} ${x.status === 'ok' ? '✓' : esc(x.status)}</span>`).join('')}<p>${esc(p.attribution)}</p></div>`;
   $('#tryResult').querySelectorAll('[data-lock]').forEach(b => b.onclick = () => openBeta(`'${b.dataset.lock}'부터는 베타 테스트 계정으로 볼 수 있어요. 신청하면 관리자가 승인한 뒤 이메일로 임시 비밀번호를 보내 드려요.`));
   $('#tryResult').querySelector('[data-opinion]').onclick = openOpinion;
+  $('#tryResult').querySelector('[data-share-img]').onclick = () => shareResult(p, who);
+  $('#tryResult').querySelector('[data-share-link]').onclick = shareLink;
   $('#tryResult').querySelectorAll('[data-save]').forEach(b => b.onclick = () => openBeta(`${b.dataset.save} 베타 테스트 계정이 필요해요. 계정이 있으면 판단 기록이 남고, 꼬리일기로 산책을 모아 볼 수 있어요.`));
   $('#tryResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

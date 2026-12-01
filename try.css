@@ -62,3 +62,7 @@
 .try-op-card .act { flex: none; }
 .try-op-link { background: none; border: 0; padding: 0; min-height: 0; color: var(--accent-text); font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer; }
 #opinionDialog textarea { width: 100%; }
+/* 결과 공유(인스타그램): 이미지 카드·링크 */
+.try-share { margin: 12px 0 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.try-share .act { justify-content: center; }
+.try-share .act:disabled { opacity: .55; }

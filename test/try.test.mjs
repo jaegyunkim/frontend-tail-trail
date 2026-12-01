@@ -144,3 +144,20 @@ test('화면 틀 통일: 로그인·이용 신청·체험·로그인 후 앱이 
   assert.match(css, /\.try-hero h1, \.login-card h1, \.login-card h1\.login-title \{ font-size: 34px;/);
   const v = f => read(f).match(/style\.css\?v=([\d.-]+)/)[1]; assert.equal(v('index.html'), v('try.html')); assert.equal(v('index.html'), v('register.html'));
 });
+
+test('링크 미리보기(OG): 첫 주소·체험·신청에 제목·설명·1200×630 이미지(절대 주소), 이미지 파일이 있다', () => {
+  for (const f of ['index.html', 'try.html', 'register.html']) {
+    const h = read(f);
+    for (const k of ['og:title', 'og:description', 'og:url', 'og:image', 'twitter:card']) assert.ok(h.includes(k), f + ' ' + k);
+    assert.match(h, /og:image" content="https:\/\/jaegyunkim\.github\.io\/frontend-tail-trail\/assets\/og-image\.jpg"/, f);
+  }
+  assert.ok(fs.existsSync(new URL('../assets/og-image.jpg', import.meta.url)));
+});
+test('결과 공유: 이미지 카드(1080×1350, 브라우저에서 그림)·공유 창 또는 저장·링크 공유/복사, 공유와 공유 링크 방문을 전환 측정', () => {
+  const j = read('try.js');
+  assert.match(j, /const W = 1080, H = 1350/); assert.match(j, /navigator\.canShare\?\.\(\{ files: \[file\] \}\)/); assert.match(j, /a\.download = file\.name/);
+  assert.match(j, /try\.html\?from=share/); assert.match(j, /step\('try_share'\)/); assert.match(j, /get\('from'\) === 'share'\) \{ step\('share_view'\)/);
+  assert.match(j, /data-share-img>📸 결과 이미지로 공유/); assert.match(j, /data-share-link>🔗 링크 공유/);
+  assert.match(j, /참고 정보예요 · 노면 온도는 추정값/); // 이미지에도 참고 정보 표시
+  assert.doesNotMatch(j.slice(j.indexOf('export async function drawShareCard'), j.indexOf('async function shareResult')), /fetch\(|api\(/, '이미지는 외부로 보내지 않음');
+});
