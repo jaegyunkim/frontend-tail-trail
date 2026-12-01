@@ -6,7 +6,7 @@ test('관리자 크레딧 카드: 자동 확인·슬랙 보고 버튼(관리자 
   const a = read('admin.js');
   assert.match(a, /id="creditAuto"/); assert.match(a, /api\('\/v1\/admin\/model\/credit\/check',\{method:'POST'/);
   assert.match(a, /키 한도 없음\(무제한 키\)/); assert.match(a, /3시간 자동 보고는 잔액 확인 없이 확인용 링크만/);
-  assert.match(read('admin.html'), /admin\.js\?v=0\.1\.6-47/);
+  assert.match(read('admin.html'), /admin\.js\?v=0\.1\.6-48/);
 });
 
 test('관리자 크레딧 사용 기록 카드: 기간 요약(24시간·7일·30일)·어디서별·기록 밖·최근 기록', () => {

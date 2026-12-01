@@ -200,3 +200,8 @@ test('지난번 주소 기억: 주소로 찾기만 30일 저장, 다시 오면 �
   assert.doesNotMatch(r, /saveAddress|api\(/); assert.match(r, /esc\(o\.value\)/);
   assert.doesNotMatch(j.slice(j.indexOf('function locate'), j.indexOf('let postcodeLoading')), /rememberOrigin/);
 });
+test('체험 전환: 출발지를 정하면(주소로 찾기·지난번 주소) 화면당 1번 try_origin 을 보낸다', () => {
+  const j = read('try.js'), f = j.slice(j.indexOf('function setOrigin'), j.indexOf('let locating'));
+  assert.match(f, /if \(!originStepSent\) \{ originStepSent = true;/); assert.match(f, /step\('try_origin'\)/);
+  assert.ok(j.indexOf('const step = ') < j.indexOf('restoreOrigin();'), 'step 이 먼저 정의돼야 지난번 주소도 센다');
+});

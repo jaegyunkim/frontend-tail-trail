@@ -331,8 +331,10 @@ const DATES = { today: kstDate(0), tomorrow: kstDate(1), after: kstDate(2), sat,
 chips($('#dateChips'), [{ id: 'today', label: '오늘', sub: md(DATES.today) }, { id: 'tomorrow', label: '내일', sub: md(DATES.tomorrow) }, { id: 'after', label: '모레', sub: md(DATES.after) }, { id: 'sat', label: '토요일', sub: md(sat) }, { id: 'sun', label: '일요일', sub: md(sun) }], sel.date, v => { sel.date = v; });
 
 // ---------- 출발지(1곳): 현재 위치 또는 주소 ----------
+let originStepSent = false;
 function setOrigin(value, label) {
   origin = { value, label };
+  if (!originStepSent) { originStepSent = true; if (document.prerendering) document.addEventListener('prerenderingchange', () => step('try_origin'), { once: true }); else step('try_origin'); } // 체험 전환 '출발지 정함'(같은 날 같은 사람 1번은 서버가 거른다)
   $('#originNow').innerHTML = `<b>${esc(label)}</b> <span class="muted">에서 출발해요</span>`;
   $('#tryMsg').textContent = '';
 }
