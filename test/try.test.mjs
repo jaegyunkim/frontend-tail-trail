@@ -192,3 +192,11 @@ test('주소로 찾기: 고른 주소를 동 단위(시·도/시·군·구/동)�
   assert.match(j, /api\('\/v1\/demo\/address', \{ method: 'POST', noAuth: true/);
   assert.doesNotMatch(j.slice(j.indexOf('function saveAddress'), j.indexOf('const coarseAddress')), /roadAddress|jibunAddress|zonecode/);
 });
+test('지난번 주소 기억: 주소로 찾기만 30일 저장, 다시 오면 미리 채우고 서버 기록은 다시 보내지 않는다', () => {
+  const j = read('try.js');
+  assert.match(j, /saveAddress\(d\); rememberOrigin\(a\);/);
+  assert.match(j, /ORIGIN_KEY = 'tailtrail\.trialOrigin', ORIGIN_DAYS = 30/);
+  const r = j.slice(j.indexOf('function restoreOrigin'), j.indexOf('restoreOrigin();'));
+  assert.doesNotMatch(r, /saveAddress|api\(/); assert.match(r, /esc\(o\.value\)/);
+  assert.doesNotMatch(j.slice(j.indexOf('function locate'), j.indexOf('let postcodeLoading')), /rememberOrigin/);
+});

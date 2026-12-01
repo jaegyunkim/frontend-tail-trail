@@ -391,8 +391,22 @@ $('#addrClose').onclick = () => $('#addrDialog').close();
 $('#btnAddr').onclick = async () => {
   const dlg = $('#addrDialog'), box = $('#postcodeBox'); $('#addrMsg').textContent = ''; box.innerHTML = ''; dlg.showModal();
   try { await loadPostcode(); } catch (e) { $('#addrMsg').textContent = errText(e); return; }
-  new window.daum.Postcode({ width: '100%', height: '100%', oncomplete: d => { dlg.close(); const a = coarseAddress(d); setOrigin(a, a); saveAddress(d); } }).embed(box, { autoClose: false });
+  new window.daum.Postcode({ width: '100%', height: '100%', oncomplete: d => { dlg.close(); const a = coarseAddress(d); setOrigin(a, a); saveAddress(d); rememberOrigin(a); } }).embed(box, { autoClose: false });
 };
+
+// 지난번 '주소로 찾기' 주소를 이 기기에만 기억(30일). 다시 오면 출발지에 미리 채운다(서버 기록은 다시 보내지 않음)
+const ORIGIN_KEY = 'tailtrail.trialOrigin', ORIGIN_DAYS = 30;
+function rememberOrigin(a) { try { localStorage.setItem(ORIGIN_KEY, JSON.stringify({ value: a, at: Date.now() })); } catch { /* 저장소가 없으면 기억만 빠진다 */ } }
+function restoreOrigin() {
+  try {
+    const o = JSON.parse(localStorage.getItem(ORIGIN_KEY) || 'null');
+    if (!o || typeof o.value !== 'string' || !o.value || o.value.length > 100 || !(Date.now() - o.at < ORIGIN_DAYS * 86400000)) { localStorage.removeItem(ORIGIN_KEY); return; }
+    if (origin) return;
+    setOrigin(o.value, o.value);
+    $('#originNow').innerHTML = `<b>${esc(o.value)}</b> <span class="muted">에서 출발해요 · 지난번 주소</span>`;
+  } catch { /* 무시 */ }
+}
+restoreOrigin();
 
 // ---------- 체험 → 가입 이어지기: 판단에 성공한 아이·출발지·날짜를 이 기기에만 저장(7일). 가입·로그인 뒤 앱(app.js)이 아이가 없을 때 한 번 가져가 등록한다 ----------
 function saveCarry() {
