@@ -348,8 +348,8 @@ $('#geoRetry').onclick = async () => {
   $('#geoDialog').close(); locate();
 };
 function locate() {
-  if (locating) return; locating = true; $('#btnGps').disabled = true; $('#originNow').textContent = '현재 위치를 찾는 중이에요…';
-  const done = () => { locating = false; $('#btnGps').disabled = false; };
+  if (locating) return; locating = true; $('#originNow').textContent = '현재 위치를 찾는 중이에요…';
+  const done = () => { locating = false; };
   navigator.geolocation.getCurrentPosition(async p => {
     const lat = p.coords.latitude.toFixed(4), lon = p.coords.longitude.toFixed(4), coords = `${lat},${lon}`;
     setOrigin(coords, '현재 위치'); $('#originNow').innerHTML = '<b>현재 위치</b> <span class="muted">주소를 확인하는 중이에요…</span>';
@@ -362,7 +362,10 @@ function locate() {
     toast('현재 위치를 찾지 못했어요. 다시 시도하거나 주소로 찾아 주세요');
   }, { timeout: 10000, maximumAge: 600000 });
 }
+/** 체험판에서는 현재 위치로를 끄고 주소로 찾기만 쓴다(try.html 의 disabled). 버튼이 꺼져 있으면 아무것도 하지 않는다 */
+const GPS_OFF = () => $('#btnGps').hasAttribute('disabled') && !locating;
 $('#btnGps').onclick = async () => {
+  if (GPS_OFF()) return;
   if (!navigator.geolocation) return toast('이 기기에서는 위치를 쓸 수 없어요. 주소로 찾아 주세요');
   const st = await geoState();
   if (st === 'denied') { $('#geoMsg').textContent = ''; return openGeoHelp(); }

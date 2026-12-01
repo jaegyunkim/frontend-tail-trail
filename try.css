@@ -16,6 +16,9 @@
 .try .origin-now { display: block; margin: 0 0 12px; border-left: 4px solid var(--accent); padding: 4px 0 4px 12px; background: transparent; font-size: 15px; color: var(--ink2); }
 .origin-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .origin-btns .ghost { min-height: 48px; font-weight: 700; }
+/* 체험판: 현재 위치로는 꺼 두고 주소로 찾기를 강조 */
+.origin-btns .ghost:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.origin-btns .ghost.addr-on { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent-text); }
 .try .plan-form > button.primary { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3; }
 
 /* 둘째 아이·둘째 장소: 눌러 보게 하되 잠겨 있다는 걸 알린다 */

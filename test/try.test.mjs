@@ -179,3 +179,10 @@ test('체험 쪽 이어지기: 판단 성공 때만 이 기기에 아이·출발
   assert.match(j, /와 출발지가 그대로 이어져서<\/b>/); assert.match(h, /체험에서 입력한 아이와 출발지가 가입 뒤에도 그대로 이어져요/);
   assert.match(read('app.js'), /return continueFromTrial\(\); \}\)\.catch\(uiError\)/);
 });
+test('체험판 출발지: 현재 위치로는 꺼져 있고 주소로 찾기만 켜져 있다', () => {
+  const h = read('try.html'), j = read('try.js');
+  assert.match(h, /id="btnGps"[^>]*\sdisabled/);
+  assert.doesNotMatch(h.match(/<button[^>]*id="btnAddr"[^>]*>/)[0], /disabled/);
+  assert.match(j, /if \(GPS_OFF\(\)\) return;/);
+  assert.doesNotMatch(j, /\$\('#btnGps'\)\.disabled = false/);
+});
