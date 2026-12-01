@@ -1000,6 +1000,8 @@ setOnMustChange(() => openPw(true));
   if (h.error) return showLogin('서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
   showLoginPolicy();
   if (state.authMode === 'off' || state.auth) return showApp();
+  // 처음 오는 사람은 로그인 화면이 아니라 가입 없이 체험하는 화면(try.html)으로. 로그인은 ?login=1 로 바로 들어온다.
+  if (!new URLSearchParams(location.search).has('login')) return location.replace('try.html');
   showLogin();
 })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
