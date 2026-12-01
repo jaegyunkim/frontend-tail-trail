@@ -382,12 +382,16 @@ function loadPostcode() {
     next(0);
   });
 }
+/** 고른 주소를 동 단위까지만 서버에 기록(어느 지역에서 체험하는지). 실패해도 체험은 그대로 */
+function saveAddress(d) {
+  api('/v1/demo/address', { method: 'POST', noAuth: true, timeoutMs: 8000, body: JSON.stringify({ sido: d.sido || '', sigungu: d.sigungu || '', dong: d.bname1 || d.bname || '' }) }).catch(() => {});
+}
 const coarseAddress = d => [d.sido, d.sigungu, d.bname1 || d.bname || ''].filter(Boolean).join(' ');
 $('#addrClose').onclick = () => $('#addrDialog').close();
 $('#btnAddr').onclick = async () => {
   const dlg = $('#addrDialog'), box = $('#postcodeBox'); $('#addrMsg').textContent = ''; box.innerHTML = ''; dlg.showModal();
   try { await loadPostcode(); } catch (e) { $('#addrMsg').textContent = errText(e); return; }
-  new window.daum.Postcode({ width: '100%', height: '100%', oncomplete: d => { dlg.close(); const a = coarseAddress(d); setOrigin(a, a); } }).embed(box, { autoClose: false });
+  new window.daum.Postcode({ width: '100%', height: '100%', oncomplete: d => { dlg.close(); const a = coarseAddress(d); setOrigin(a, a); saveAddress(d); } }).embed(box, { autoClose: false });
 };
 
 // ---------- 체험 → 가입 이어지기: 판단에 성공한 아이·출발지·날짜를 이 기기에만 저장(7일). 가입·로그인 뒤 앱(app.js)이 아이가 없을 때 한 번 가져가 등록한다 ----------

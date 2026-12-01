@@ -186,3 +186,9 @@ test('체험판 출발지: 현재 위치로는 꺼져 있고 주소로 찾기만
   assert.match(j, /if \(GPS_OFF\(\)\) return;/);
   assert.doesNotMatch(j, /\$\('#btnGps'\)\.disabled = false/);
 });
+test('주소로 찾기: 고른 주소를 동 단위(시·도/시·군·구/동)만 /v1/demo/address 로 보낸다', () => {
+  const j = read('try.js');
+  assert.match(j, /setOrigin\(a, a\); saveAddress\(d\);/);
+  assert.match(j, /api\('\/v1\/demo\/address', \{ method: 'POST', noAuth: true/);
+  assert.doesNotMatch(j.slice(j.indexOf('function saveAddress'), j.indexOf('const coarseAddress')), /roadAddress|jibunAddress|zonecode/);
+});
