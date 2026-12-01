@@ -387,6 +387,15 @@ $('#btnAddr').onclick = async () => {
   new window.daum.Postcode({ width: '100%', height: '100%', oncomplete: d => { dlg.close(); const a = coarseAddress(d); setOrigin(a, a); } }).embed(box, { autoClose: false });
 };
 
+// ---------- 체험 → 가입 이어지기: 판단에 성공한 아이·출발지·날짜를 이 기기에만 저장(7일). 가입·로그인 뒤 앱(app.js)이 아이가 없을 때 한 번 가져가 등록한다 ----------
+function saveCarry() {
+  try {
+    const d = dogBody();
+    localStorage.setItem('tailtrail.trialCarry', JSON.stringify({ at: Date.now(), day: todayKst(), date: sel.date, origin,
+      dog: { name: $('#dogName').value.trim() || '우리 아이', size: d.size, age: d.age, flatFace: d.flatFace, thickCoat: d.thickCoat, ...(draft.art ? { avatar: draft.art } : {}) } }));
+  } catch { /* 저장소가 없으면 이어지기만 빠진다 */ }
+}
+
 // ---------- 산책 판단하기 ----------
 $('#tryForm').onsubmit = async e => {
   e.preventDefault(); if (busy) return;
@@ -399,6 +408,7 @@ $('#tryForm').onsubmit = async e => {
     const { plan, limit } = await api('/v1/demo/plan', { method: 'POST', noAuth: true, timeoutMs: 30000, body: JSON.stringify({ origin: origin.value, date: DATES[sel.date], dog: { name: $('#dogName').value.trim() || '우리 아이', size: sel.size, age: sel.age, flatFace: $('#dogFlat').checked, thickCoat: $('#dogCoat').checked, ...(draft.art ? { avatar: draft.art } : {}) } }) });
     renderTry(plan, dogBody());
     if (limit) setLeft(limit.left);
+    saveCarry();
   } catch (err) { if (err?.code === 'DEMO_LIMIT') { setLeft(0); openBeta(LIMIT_MSG); } else msg.textContent = errText(err); }
   finally { busy = false; btn.disabled = false; drawLeft(); }
 };
@@ -435,7 +445,7 @@ function renderTry(p, who = dogBody()) {
     <div class="actions try-save"><button type="button" class="act" data-save="결과를 저장해 두고 다시 보려면">💾 이 결과 저장하기</button><button type="button" class="act" data-save="산책을 꼬리일기에 남기려면">✍️ 꼬리일기에 남기기</button></div>
     ${LOCKED.map(lockedSection).join('')}
     <section class="try-cta-card" aria-label="베타 테스트 신청"><h3>여기부터는 베타 계정으로 볼 수 있어요</h3>
-      <p>산책 코스, 가까운 동물병원·응급, 미용, 애견샵과 동반 가능 장소까지 전부 보여 드려요. 아이를 최대 5마리까지, 자주 걷는 곳도 저장할 수 있어요.</p>
+      <p>산책 코스, 가까운 동물병원·응급, 미용, 애견샵과 동반 가능 장소까지 전부 보여 드려요. <b>지금 입력한 ${esc(who.name || '우리 아이')}와 출발지가 그대로 이어져서</b> 가입하자마자 전체 결과를 볼 수 있어요.</p>
       <a class="primary block try-cta" href="register.html">베타 테스트 바로 가입하기</a>
       <a class="try-login-link" href="index.html?login=1">이미 계정이 있어요 · 로그인</a></section>
     <section class="try-op-card" aria-label="의견 보내기"><div><b>체험해 보니 어땠나요?</b><p>좋았던 점, 아쉬운 점을 알려 주시면 꼬리길을 고치는 데 바로 써요.</p></div><button type="button" class="act" data-opinion>💬 의견 보내기</button></section>

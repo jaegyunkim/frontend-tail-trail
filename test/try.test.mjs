@@ -171,3 +171,11 @@ test('중기예보 추정 시간대 표시: 막대 제목과 판단 근거에 �
   const { basisRows } = await import('../basis.js');
   assert.match(basisRows({ ahead: 4, weather: { mid: { tmFc: '202612010600' } } })[0][1], /오전·오후 예보로 시간대를 추정했어요/);
 });
+
+test('체험 쪽 이어지기: 판단 성공 때만 이 기기에 아이·출발지·날짜 저장, 가입 안내에 이어진다고 알림', () => {
+  const j = read('try.js'), h = read('try.html');
+  assert.match(j, /if \(limit\) setLeft\(limit\.left\);\n    saveCarry\(\);/);
+  assert.match(j, /localStorage\.setItem\('tailtrail\.trialCarry', JSON\.stringify\(\{ at: Date\.now\(\), day: todayKst\(\), date: sel\.date, origin,/);
+  assert.match(j, /와 출발지가 그대로 이어져서<\/b>/); assert.match(h, /체험에서 입력한 아이와 출발지가 가입 뒤에도 그대로 이어져요/);
+  assert.match(read('app.js'), /return continueFromTrial\(\); \}\)\.catch\(uiError\)/);
+});

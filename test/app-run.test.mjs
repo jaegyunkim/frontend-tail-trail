@@ -48,7 +48,7 @@ function makeContext(apiImpl) {
 }
 const FOOTER = `
 globalThis.__app = { drawForm, renderPlaces, drawDogChips, renderDogs, openDogForm, renderPlan, renderQuota, setOrigin, originValue, locateHere, logoutText, go, findDupDog, dogNameKey, checkDogName, characterCandidates, characterFor, comboLabel, caricatureSrc, BREEDS, drawAvatarPicker, setDraft: d => { dogDraft = d; }, getDraft: () => dogDraft, agentSay,
-  setDogs: d => { dogs = d; }, setPlaces: p => { places = p; }, getSel: () => sel, isArtId, artEntry, pickerCands, saveAvatar, draftBody, setOptions: o => { dogOptions = o; }, LEGACY_BREEDS, tcDist, AGE_HINT, setUsage: u => { usage = u; } };`;
+  setDogs: d => { dogs = d; }, setPlaces: p => { places = p; }, getSel: () => sel, isArtId, artEntry, pickerCands, saveAvatar, draftBody, setOptions: o => { dogOptions = o; }, LEGACY_BREEDS, tcDist, AGE_HINT, setUsage: u => { usage = u; }, continueFromTrial, getHere: () => here };`;
 const load = apiImpl => { const ctx = makeContext(apiImpl); vm.runInContext(SRC.replace(/^import .*$/gm, '') + FOOTER, ctx, { filename: 'app.js' }); return ctx.__app; };
 
 const DOGS = [{ id: 1, name: '앤비', size: 'small', age: 'adult', flatFace: false, thickCoat: true, selected: true, care: { summary: '알맞은 산책 약 30분 · 28℃ 넘으면 조심', maxC: 28, minutes: 30, traits: [{ icon: '🧊', key: 'small', note: '소형견은 …' }] } },
@@ -373,4 +373,27 @@ test('닥스훈트 나이별 그림과 캐리커처 버전 연결', () => {
   for (const age of ['puppy', 'senior']) { const d = c({ size: 'small', age }).find(x => x.breed === 'dachshund'); assert.equal(d?.art, `dachshund-${age}`); assert.equal(d?.ageVariant, null); }
   assert.equal(Object.keys(app.BREEDS.dachshund.ages).length, 2);
   assert.equal(arts({ size: 'medium', age: 'adult', thickCoat: true }).slice(0, 2).join(), 'corgi,jindo');
+});
+
+test('체험 → 가입 이어지기: 아이가 없으면 체험 아이 등록·출발지·날짜를 채우고 정보를 지운다, 아이가 있거나 7일이 지났으면 쓰지 않는다', async () => {
+  const kst = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  const carry = (o = {}) => JSON.stringify({ at: Date.now(), day: kst, date: 'tomorrow', origin: { value: '37.5445,127.0374', label: '현재 위치 · 서울 성동구 성수동1가' }, dog: { name: '보리', size: 'small', age: 'adult', flatFace: false, thickCoat: false, avatar: 'bichon' }, ...o });
+  const run = (store, apiImpl) => { const ctx = makeContext(apiImpl); ctx.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } }; vm.runInContext(SRC.replace(/^import .*$/gm, '') + FOOTER, ctx, { filename: 'app.js' }); return ctx.__app; };
+  // 1) 아이 없음 → 등록·채움·지움
+  const calls = [], store = { 'tailtrail.trialCarry': carry() };
+  const app = run(store, async (path, o) => { calls.push([path, o?.method, o?.body ? JSON.parse(o.body) : null]); if (path === '/v1/me/dogs' && o?.method === 'POST') return { dog: { id: 7 }, dogs: [{ id: 7, name: '보리', size: 'small', age: 'adult', avatar: 'bichon' }] }; return {}; });
+  await app.continueFromTrial();
+  const add = calls.find(c => c[0] === '/v1/me/dogs' && c[1] === 'POST');
+  assert.deepEqual(add?.[2], { name: '보리', size: 'small', age: 'adult', flatFace: false, thickCoat: false, avatar: 'bichon' });
+  assert.equal(app.getSel().dogId, 7); assert.equal(app.getSel().date, 'tomorrow');
+  assert.equal(app.originValue(), '37.5445,127.0374'); assert.equal(app.getHere().label, '현재 위치 · 서울 성동구 성수동1가');
+  assert.equal(store['tailtrail.trialCarry'], undefined, '한 번 쓰면 지운다');
+  // 2) 이미 아이가 있으면 아무것도 하지 않는다
+  const calls2 = [], store2 = { 'tailtrail.trialCarry': carry() };
+  const app2 = run(store2, async (path, o) => { calls2.push([path, o?.method]); return {}; }); app2.setDogs([{ id: 1, name: '콩이', size: 'medium', age: 'adult' }]);
+  await app2.continueFromTrial(); assert.equal(calls2.filter(c => c[1] === 'POST').length, 0);
+  // 3) 7일이 지났으면 등록하지 않고 지운다
+  const calls3 = [], store3 = { 'tailtrail.trialCarry': carry({ at: Date.now() - 8 * 86400000 }) };
+  const app3 = run(store3, async (path, o) => { calls3.push([path, o?.method]); return {}; });
+  await app3.continueFromTrial(); assert.equal(calls3.filter(c => c[1] === 'POST').length, 0); assert.equal(store3['tailtrail.trialCarry'], undefined);
 });

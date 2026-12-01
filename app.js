@@ -936,8 +936,27 @@ async function showApp() {
   if (state.auth.user?.mustChangePassword) openPw(true);
   refreshUsage();
   // 자주 걷는 곳과 우리 아이는 서로 기다릴 필요가 없어 함께 부른다(#37 성능: 직렬 왕복 1번 줄임). 맞춤 코스는 둘 다 온 뒤에
-  Promise.all([loadPlaces(), loadDogs()]).then(() => { rec.ready = true; scheduleRecommend(true); });
+  Promise.all([loadPlaces(), loadDogs()]).then(() => { rec.ready = true; scheduleRecommend(true); return continueFromTrial(); }).catch(uiError);
   recordLoginLocation();
+}
+// ---------- 체험 → 가입 이어지기 ----------
+// 체험판(try.js)이 판단에 성공할 때 이 기기에 남긴 아이·출발지·날짜(7일 안)를, 아이가 아직 없는 계정이 처음 들어왔을 때 한 번만 가져와 등록하고
+// 전체 결과(체험에서 잠겨 있던 코스·병원·미용·애견샵까지)를 바로 보여 준다. 이미 아이가 있으면 건드리지 않는다. 가져간 정보는 바로 지운다.
+const CARRY_KEY = 'tailtrail.trialCarry', CARRY_MS = 7 * 86400000;
+function takeTrialCarry() {
+  try { const c = JSON.parse(localStorage.getItem(CARRY_KEY) || 'null'); localStorage.removeItem(CARRY_KEY); return c?.dog?.size && Date.now() - (c.at ?? 0) <= CARRY_MS ? c : null; } catch { return null; }
+}
+async function continueFromTrial() {
+  if (!state.auth || dogs.length) return;
+  const c = takeTrialCarry(); if (!c) return;
+  try { const r = await api('/v1/me/dogs', { method: 'POST', body: JSON.stringify(c.dog) }); dogs = r.dogs ?? dogs; sel.dogId = r.dog?.id ?? dogs[0]?.id ?? null; } catch (e) { toast(errText(e)); return; }
+  if (c.day === kstDate(0) && ['today', 'tomorrow', 'after', 'sat', 'sun'].includes(c.date)) sel.date = c.date; // 날짜는 같은 날 이어 올 때만(오늘·내일이 하루 밀리지 않게)
+  drawForm(); renderDogs();
+  const o = c.origin?.value ? String(c.origin.value) : '';
+  if (/^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(o)) { here = { label: c.origin.label || '현재 위치', coords: o }; try { localStorage.setItem('tailtrail.here', JSON.stringify(here)); } catch { /* 이번만 */ } setOrigin(here.label, true); }
+  else if (o) setOrigin(o);
+  toast(`체험에서 입력한 ${c.dog.name || '우리 아이'}와 출발지를 이어 왔어요. 전체 결과를 보여 드릴게요`, 5000);
+  if (originValue() && !quotaLocked) $('#planForm').requestSubmit();
 }
 // 이용 시간 만료 안내: 이 계정의 로그인 1회 시간과 남은 로그인 횟수(최근 24시간 기준)
 function showSessionEnd(min, lq) {
