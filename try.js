@@ -4,6 +4,7 @@
 // 아이 2마리째·장소 2곳째를 누르면 베타 테스트 신청 안내 창을 연다. 로그인·토큰은 쓰지 않는다.
 import { api } from './auth.js?v=0.1.6';
 import { errText } from './errors.js?v=0.1.6';
+import { basisBox } from './basis.js?v=0.1.6-33';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,6 +59,94 @@ function hourBars(hourly, window) {
     <p class="muted small-text">아래 작은 숫자는 노면 온도 추정값이에요(기온·하늘 상태로 계산, 실측 아님). 색: <span class="lg ok">좋음</span> <span class="lg warn">주의</span> <span class="lg bad">위험</span></p></section>`;
 }
 
+// ==== 캐릭터: app.js 와 한 글자도 다르지 않게 복사(test/try.test.mjs 가 같은지 검사). 고칠 때는 app.js 를 고치고 이 구간을 다시 복사 ====
+const BREEDS = {
+  //            크기        단두종        이중모            이름        그림(성견 기본, 앞이 대표)                     나이 전용 그림
+  retriever:   { size: 'large',  brachy: false, doubleCoat: true,  label: '리트리버', art: ['retriever'], ages: {} },
+  corgi:       { size: 'medium', brachy: false, doubleCoat: true,  label: '코기',     art: ['corgi'], ages: {} },
+  pomeranian:  { size: 'small',  brachy: false, doubleCoat: true,  label: '포메',     art: ['pomeranian'], ages: {} },
+  poodle:      { size: 'small',  brachy: false, doubleCoat: false, label: '푸들',     art: ['poodle'], ages: {} },
+  bichon:      { size: 'small',  brachy: false, doubleCoat: false, label: '비숑',     art: ['bichon'], ages: {} },
+  maltese:     { size: 'small',  brachy: false, doubleCoat: false, label: '말티즈',   art: ['maltese-1', 'maltese-4', 'maltese-5', 'maltese-2', 'maltese-3'], ages: {} },
+  // 그림 파일은 소문자·숫자·하이픈 이름(예: saint-bernard-puppy). 아래는 그림이 생기면 art 에 이름만 넣으면 바로 후보가 된다(지금은 그림이 없어 건너뜀)
+  saint_bernard:  { size: 'large',  brachy: true,  doubleCoat: true,  label: '세인트버나드', art: ['saint-bernard'], ages: { puppy: ['saint-bernard-puppy'], senior: ['saint-bernard-senior'] } },
+  husky:          { size: 'large',  brachy: false, doubleCoat: true,  label: '허스키',       art: ['husky'], ages: { puppy: ['husky-puppy'], senior: ['husky-senior'] } },
+  samoyed:        { size: 'large',  brachy: false, doubleCoat: true,  label: '사모예드',     art: ['samoyed'], ages: { puppy: ['samoyed-puppy'], senior: ['samoyed-senior'] } },
+  chow_chow:      { size: 'medium', brachy: true,  doubleCoat: true,  label: '차우차우',     art: ['chow-chow'], ages: { puppy: ['chow-chow-puppy'], senior: ['chow-chow-senior'] } },
+  jindo:          { size: 'medium', brachy: false, doubleCoat: true,  label: '진돗개',       art: ['jindo'], ages: { puppy: ['jindo-puppy'], senior: ['jindo-senior'] } },
+  shiba:          { size: 'medium', brachy: false, doubleCoat: true,  label: '시바',         art: ['shiba'], ages: { puppy: ['shiba-puppy'], senior: ['shiba-senior'] } },
+  french_bulldog: { size: 'small',  brachy: true,  doubleCoat: false, label: '프렌치불독',   art: ['french-bulldog'], ages: { puppy: ['french-bulldog-puppy'], senior: ['french-bulldog-senior'] } },
+  pug:            { size: 'small',  brachy: true,  doubleCoat: false, label: '퍼그',         art: ['pug'], ages: { puppy: ['pug-puppy'], senior: ['pug-senior'] } },
+  shih_tzu:       { size: 'small',  brachy: true,  doubleCoat: true,  label: '시츄',         art: ['shih-tzu'], ages: { puppy: ['shih-tzu-puppy'], senior: ['shih-tzu-senior'] } },
+  chihuahua:      { size: 'small',  brachy: false, doubleCoat: false, label: '치와와',       art: ['chihuahua'], ages: { puppy: ['chihuahua-puppy'], senior: ['chihuahua-senior'] } },
+  dachshund:      { size: 'small',  brachy: false, doubleCoat: false, label: '닥스훈트',     art: ['dachshund'], ages: { puppy: ['dachshund-puppy'], senior: ['dachshund-senior'] } }
+};
+// 옛 형식 {종류}-{1~5} 해석 고정(#34): 그림 이름 저장(#26)이 배포될 때의 운영 후보 표(97d1326~d4185b8, 0.1.6-17~19) 그대로.
+// 옛 형식 아이는 이 표로만 후보 순번을 읽으므로 위 BREEDS 에 그림이 늘어도 운영에서 보이던 그림이 바뀌지 않는다. 이 표는 고치지 말 것.
+const LEGACY_BREEDS = Object.freeze({
+  retriever:      { size: 'large',  brachy: false, doubleCoat: true,  label: '리트리버',     art: ['retriever'], ages: {} },
+  corgi:          { size: 'medium', brachy: false, doubleCoat: true,  label: '코기',         art: ['corgi'], ages: {} },
+  pomeranian:     { size: 'small',  brachy: false, doubleCoat: true,  label: '포메',         art: ['pomeranian'], ages: {} },
+  poodle:         { size: 'small',  brachy: false, doubleCoat: false, label: '푸들',         art: ['poodle'], ages: {} },
+  bichon:         { size: 'small',  brachy: false, doubleCoat: false, label: '비숑',         art: ['bichon'], ages: {} },
+  maltese:        { size: 'small',  brachy: false, doubleCoat: false, label: '말티즈',       art: ['maltese-1', 'maltese-4', 'maltese-5', 'maltese-2', 'maltese-3'], ages: {} },
+  saint_bernard:  { size: 'large',  brachy: true,  doubleCoat: true,  label: '세인트버나드', art: ['saint-bernard'], ages: { puppy: ['saint-bernard-puppy'], senior: ['saint-bernard-senior'] } },
+  husky:          { size: 'large',  brachy: false, doubleCoat: true,  label: '허스키',       art: ['husky'], ages: { puppy: ['husky-puppy'], senior: ['husky-senior'] } },
+  chow_chow:      { size: 'medium', brachy: true,  doubleCoat: true,  label: '차우차우',     art: [], ages: { senior: ['chow-chow-senior'] } },
+  shiba:          { size: 'medium', brachy: false, doubleCoat: true,  label: '시바',         art: ['shiba'], ages: { puppy: ['shiba-puppy'], senior: ['shiba-senior'] } },
+  french_bulldog: { size: 'small',  brachy: true,  doubleCoat: false, label: '프렌치불독',   art: ['french-bulldog'], ages: { puppy: ['french-bulldog-puppy'] } },
+  pug:            { size: 'small',  brachy: true,  doubleCoat: false, label: '퍼그',         art: ['pug'], ages: { puppy: ['pug-puppy'], senior: ['pug-senior'] } },
+  shih_tzu:       { size: 'small',  brachy: true,  doubleCoat: true,  label: '시츄',         art: ['shih-tzu'], ages: { puppy: ['shih-tzu-puppy'], senior: ['shih-tzu-senior'] } }
+});
+const ART_NAME = { 'maltese-2': '말티 달리기', 'maltese-3': '말티 갸우뚱', 'maltese-4': '말티 윙크', 'maltese-5': '말티 리본' };
+const DEFAULT_CARICATURE = 'retriever'; // 모르는 값은 대표 마스코트
+const SIZE_RANK = { small: 0, medium: 1, large: 2 }, SIZE_KO = { small: '소형', medium: '중형', large: '대형' }, AGE_KO = { puppy: '강아지', adult: '성견', senior: '노령견' };
+const AGE_PREFIX = { puppy: '아기 ', senior: '어르신 ' };
+/** 4가지 특성 → 후보(최대 5). 크기가 최우선: 크기가 두 단계 다르면(소형↔대형) 절대 넣지 않고, 같은 크기 → 한 단계 차이 순.
+ *  그다음 단두종·이중모가 맞는 견종, 나이 전용 그림 순. 견종마다 대표 1장을 먼저 고르고 남는 칸만 같은 견종의 다른 그림으로 채운다.
+ *  같은·이웃 크기 그림이 5장이 안 되면 다른 크기로 채우지 않고 후보 수를 줄인다. */
+function characterCandidates(d = {}, table = BREEDS) {
+  const size = SIZE_RANK[d.size] != null ? d.size : 'medium', age = AGE_KO[d.age] ? d.age : 'adult';
+  const flat = Boolean(d.flatFace), coat = Boolean(d.thickCoat), list = [];
+  for (const [order, [id, b]] of Object.entries(table).entries()) {
+    const gap = Math.abs(SIZE_RANK[b.size] - SIZE_RANK[size]); if (gap > 1) continue;
+    // 그 나이 전용 그림이 있으면 그것만(같은 견종의 성견 그림 + 나이 변형을 또 넣지 않음), 없으면 성견 그림을 나이 변형으로
+    const own = b.ages?.[age] ?? [], arts = own.length ? own : b.art; if (!arts.length) continue;
+    // 대형 아이에게 중형은 '중대형'으로 허용하되 같은 크기보다 뒤. 소형 아이에게 중형도 같은 방식
+    let score = (gap === 0 ? 100 : 40) + (flat === b.brachy ? (flat ? 25 : 5) : flat ? -10 : -3) + (coat === b.doubleCoat ? (coat ? 20 : 4) : coat ? -8 : -2);
+    arts.forEach((art, i) => list.push({ art, breed: id, gap, rank: i, order, score: score - i * 0.5 + ((b.ages?.[age] ?? []).includes(art) ? 30 : 0), dedicated: (b.ages?.[age] ?? []).includes(art) }));
+  }
+  // 순서: 같은 크기 견종 대표 → 같은 크기의 다른 그림 → 이웃 크기 대표 → 이웃 크기의 다른 그림 (각 묶음 안은 점수순)
+  const tier = x => x.gap * 2 + (x.rank > 0 ? 1 : 0);
+  list.sort((x, y) => tier(x) - tier(y) || y.score - x.score || x.order - y.order);
+  return list.slice(0, 5).map(x => ({ art: x.art, breed: x.breed, ageVariant: x.dedicated ? null : (age === 'adult' ? null : age), ageBadge: age === 'adult' ? null : age,
+    label: (age === 'adult' ? '' : AGE_PREFIX[age]) + (ART_NAME[x.art] ?? table[x.breed].label) })); // 전용 그림도 '아기'·'어르신' 이름(은빛 필터는 변형에만)
+}
+const comboLabel = d => [SIZE_KO[d.size] ?? '중형', AGE_KO[d.age] ?? '성견', d.flatFace ? '단두종' : '', d.thickCoat ? '이중모' : ''].filter(Boolean).join(' · ');
+const kindOf = d => d?.flatFace ? 'flat' : d?.thickCoat ? 'coat' : (['small', 'medium', 'large'].includes(d?.size) ? d.size : 'medium');
+const avatarId = d => /^(small|medium|large|flat|coat)-[1-5]$/.test(d?.avatar ?? '') ? d.avatar : `${kindOf(d)}-${((Number(d?.id) || 0) % 5) + 1}`;
+// 백엔드 cleanAvatar 와 같은 모양 검사(소문자 시작, 소문자·숫자 조각을 - 또는 _ 로 4번까지, 40자 이하, 옛 형식처럼 보이는 값 제외)
+const isArtId = v => typeof v === 'string' && v.length <= 40 && /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+){0,4}$/.test(v) && !/^(small|medium|large|flat|coat)-[0-9]+$/.test(v);
+const artBreed = name => Object.entries(BREEDS).find(([, b]) => b.art.includes(name) || Object.values(b.ages ?? {}).flat().includes(name))?.[0] ?? null;
+/** 후보 밖의 그림(저장된 그림 이름)을 후보와 같은 모양으로. 표에 없는 이름(삭제·미생성)이면 null */
+function artEntry(art, d = {}) {
+  const breed = artBreed(art); if (!breed) return null;
+  const age = AGE_KO[d.age] ? d.age : 'adult', b = BREEDS[breed], dedicated = (b.ages?.[age] ?? []).includes(art);
+  return { art, breed, ageVariant: dedicated || age === 'adult' ? null : age, ageBadge: age === 'adult' ? null : age, label: (age === 'adult' ? '' : AGE_PREFIX[age]) + (ART_NAME[art] ?? b.label) };
+}
+const DEFAULT_CHARACTER = { art: DEFAULT_CARICATURE, breed: 'retriever', label: '리트리버', ageVariant: null };
+/** 저장 id → 보여 줄 그림. 그림 이름이면 그 그림 그대로(후보 순서와 무관), 옛 형식이면 고정된 옛 후보 표(LEGACY_BREEDS)에서 그 순번(후보가 적으면 1번) */
+const characterFor = d => {
+  if (isArtId(d?.avatar)) { const c = characterCandidates(d); return c.find(x => x.art === d.avatar) ?? artEntry(d.avatar, d) ?? c[0] ?? DEFAULT_CHARACTER; }
+  const c = characterCandidates(d, LEGACY_BREEDS), n = Number(avatarId(d).slice(-1)) || 1; return c[n - 1] ?? c[0] ?? DEFAULT_CHARACTER;
+};
+// 같은 이름으로 그림 파일을 교체했을 때(이름 = 저장 id 라 바꿀 수 없음) 브라우저 캐시의 옛 그림을 쓰지 않게 주소에 판 번호를 붙인다. 교체할 때마다 +1
+const ART_REV = 4;
+const caricatureSrc = name => { const n = Object.values(BREEDS).some(b => b.art.includes(name) || Object.values(b.ages ?? {}).flat().includes(name)) ? name : DEFAULT_CARICATURE; return `assets/caricatures/${n}.webp?v=${ART_REV}`; };
+const AGE_BADGE = { puppy: '아기', senior: '어르신' };
+const avatar = (d, cls = '') => { const ch = characterFor(d); return `<span class="dog-ava ${cls}${ch.ageVariant ? ' age-' + ch.ageVariant : ''}" aria-hidden="true"><img src="${caricatureSrc(ch.art)}" alt="" width="96" height="96" loading="lazy" decoding="async">${AGE_BADGE[d?.age] ? `<i class="ava-badge">${AGE_BADGE[d.age]}</i>` : ''}</span>`; };
+// ==== 캐릭터 끝 ====
+
 // ---------- 체험 전용 ----------
 function toast(msg, ms = 3200) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms); }
 const kstDate = (offset = 0) => new Date(Date.now() + 9 * 3600000 + offset * 86400000).toISOString().slice(0, 10);
@@ -93,13 +182,38 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 // 이미 로그인한 사람은 체험이 아니라 앱으로
 try { if (sessionStorage.getItem('tailtrail.auth')) location.replace('index.html'); } catch { /* 저장소를 못 읽으면 체험 그대로 */ }
 
+document.addEventListener('error', ev => { const t = ev.target; if (t?.tagName === 'IMG' && /assets\/caricatures\//.test(t.getAttribute('src') || '') && !t.dataset.fallback) { t.dataset.fallback = '1'; t.src = caricatureSrc(DEFAULT_CARICATURE); } }, true);
+
 // ---------- 칩 ----------
 function chips(el, items, current, onPick) {
   el.innerHTML = items.map(i => `<button type="button" class="chip${i.sub ? ' two' : ''}" role="radio" aria-checked="${i.id === current}" data-id="${esc(i.id)}">${i.sub ? `<span class="chip-main">${esc(i.label)}</span><span class="chip-sub">${esc(i.sub)}</span>` : esc(i.label)}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; el.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-checked', String(c === b))); onPick(b.dataset.id); };
 }
-chips($('#dogSize'), SIZES, sel.size, v => { sel.size = v; $('#dogSizeHint').textContent = SIZE_EX[v]; });
-chips($('#dogAge'), AGES, sel.age, v => { sel.age = v; $('#dogAgeHint').textContent = AGE_HINT[v]; });
+chips($('#dogSize'), SIZES, sel.size, v => { sel.size = v; $('#dogSizeHint').textContent = SIZE_EX[v]; drawDog(); });
+chips($('#dogAge'), AGES, sel.age, v => { sel.age = v; $('#dogAgeHint').textContent = AGE_HINT[v]; drawDog(); });
+for (const id of ['#dogFlat', '#dogCoat']) $(id).addEventListener('change', drawDog);
+$('#dogName').addEventListener('input', drawDogCard);
+
+// ---------- 우리 아이 카드·캐릭터 고르기(로그인 후 '오늘' 탭의 아이 카드·등록 시트와 같은 모양) ----------
+const draft = { variant: 1, picked: false, art: null, prev: null };
+/** 지금 입력한 아이(크기·나이를 아직 안 골랐으면 중형·성견 기준으로 캐릭터만 미리 보여 준다) */
+const dogBody = () => ({ name: $('#dogName').value.trim() || '우리 아이', size: sel.size ?? 'medium', age: sel.age ?? 'adult', flatFace: $('#dogFlat').checked, thickCoat: $('#dogCoat').checked, avatar: draft.art ?? undefined });
+function drawDogCard() {
+  const d = dogBody(), ready = sel.size && sel.age;
+  $('#dogPickCur').innerHTML = `${avatar(d)}<b>${esc(d.name)}</b><small>${ready ? esc(dogSub(d)) : '크기·나이를 골라 주세요'}</small>`;
+  $('#dogSay').innerHTML = `${avatar(d, 'agent sm')}<div class="say-bubble"><b>${esc(d.name)}</b><p>${ready ? '오늘 같이 걸을 준비 됐어요!' : '나는 어떤 아이인지 알려 주세요!'}</p></div>`;
+}
+/** 캐릭터 후보: 직접 고른 그림이 새 후보에도 있으면 유지, 없으면 같은 견종, 그것도 없으면 1번 */
+function drawDog() {
+  const body = dogBody(), cands = characterCandidates(body);
+  if (draft.picked && draft.prev) { let i = cands.findIndex(c => c.art === draft.prev.art); if (i < 0) i = cands.findIndex(c => c.breed === draft.prev.breed); draft.variant = i >= 0 ? i + 1 : 1; }
+  if (draft.variant > cands.length) draft.variant = 1;
+  const cur = cands[draft.variant - 1]; draft.art = cur?.art ?? null; draft.prev = cur ?? null;
+  $('#dogAvatarKind').textContent = comboLabel(body);
+  $('#dogAvatar').innerHTML = cands.map((c, i) => { const n = i + 1; return `<button type="button" class="ava-opt${n === draft.variant ? ' on' : ''}" role="radio" aria-checked="${n === draft.variant}" data-n="${n}" aria-label="${esc(c.label)}"><span class="ava-img${c.ageVariant ? ' age-' + c.ageVariant : ''}${c.ageBadge ? ' badge-' + c.ageBadge : ''}"><img src="${caricatureSrc(c.art)}" alt="" width="64" height="64" decoding="async"></span><small>${esc(c.label)}</small></button>`; }).join('');
+  $('#dogAvatar').querySelectorAll('.ava-opt').forEach(b => b.onclick = () => { draft.variant = Number(b.dataset.n); draft.picked = true; draft.prev = null; drawDog(); });
+  drawDogCard();
+}
 const md = d => `${+d.slice(5, 7)}/${+d.slice(8)} ${'일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()]}`;
 const sat = nextSaturday(), sun = kstDate(Math.round((Date.parse(sat) - Date.parse(kstDate(0))) / 86400000) + 1);
 const DATES = { today: kstDate(0), tomorrow: kstDate(1), after: kstDate(2), sat, sun };
@@ -149,8 +263,8 @@ $('#tryForm').onsubmit = async e => {
   if (!origin) { msg.textContent = '출발지를 골라 주세요(현재 위치 또는 주소)'; return; }
   const btn = $('#btnTry'); busy = true; btn.disabled = true; btn.textContent = '날씨와 가까운 공원을 살피는 중…';
   try {
-    const { plan } = await api('/v1/demo/plan', { method: 'POST', noAuth: true, timeoutMs: 30000, body: JSON.stringify({ origin: origin.value, date: DATES[sel.date], dog: { name: $('#dogName').value.trim() || '우리 아이', size: sel.size, age: sel.age, flatFace: $('#dogFlat').checked, thickCoat: $('#dogCoat').checked } }) });
-    renderTry(plan);
+    const { plan } = await api('/v1/demo/plan', { method: 'POST', noAuth: true, timeoutMs: 30000, body: JSON.stringify({ origin: origin.value, date: DATES[sel.date], dog: { name: $('#dogName').value.trim() || '우리 아이', size: sel.size, age: sel.age, flatFace: $('#dogFlat').checked, thickCoat: $('#dogCoat').checked, ...(draft.art ? { avatar: draft.art } : {}) } }) });
+    renderTry(plan, dogBody());
   } catch (err) { msg.textContent = errText(err); }
   finally { busy = false; btn.disabled = false; btn.textContent = '산책 판단하기'; }
 };
@@ -160,7 +274,9 @@ const dogSub = d => [SIZES.find(s => s.id === d.size)?.label, AGES.find(a => a.i
 const lockedSection = s => `<div class="sec locked"><h3>${s.icon} ${esc(s.title)} <small>${esc(s.note)}</small></h3>
   <button type="button" class="lock-body" data-lock="${esc(s.title)}" aria-label="${esc(s.title)} · 베타 계정으로 볼 수 있어요"><span class="blank" aria-hidden="true">${'<i></i><i></i>'.repeat(s.rows)}</span><span class="lock-hint">🔒 베타 계정으로 볼 수 있어요</span></button></div>`;
 
-function renderTry(p) {
+const AGENT_OPEN = { go: '같이 나가요!', time: '시간만 잘 고르면 돼요!', short: '짧게 다녀와요!', indoor: '오늘은 집에서 놀아요.' };
+const agentSay = (w, who) => `<section class="agent-say" aria-label="${esc(who.name)}의 한마디">${avatar(who, 'agent')}<div class="say-bubble"><b>${esc(who.name)}</b><p>${esc(AGENT_OPEN[w.gate] ?? '')} ${esc(w.reasons?.[0] || w.headline || '')}</p></div></section>`;
+function renderTry(p, who = dogBody()) {
   const w = p.walk, s = p.weather.short, gc = GC[w.gate] ?? 'caution';
   const hours = s?.hourly?.filter(h => h.hour % 2 === 0 || (h.precip && h.precip !== '없음')).slice(0, 9) ?? [];
   const pave = w.pavement?.maxEstimatedC;
@@ -169,16 +285,19 @@ function renderTry(p) {
     <section class="dog-hero ${gc}" aria-label="오늘의 판단"><div class="dh-top"><span class="sig-light" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i></span><span class="tag ${gc}">${esc(SIGNAL_LABEL[gc] ?? w.gateName)}</span></div>
       <h2>${esc(w.headline)}</h2><p class="dh-sub">${esc(p.dateLabel)} · ${esc(p.place)}${w.minutes ? ` · 알맞은 산책 ${w.minutes}분` : ''}</p>
       <p class="dh-dog">🐕 ${esc(w.dog.name)} · ${esc(dogSub(w.dog))} · ${esc(w.gateName)}</p></section>
+    ${agentSay(w, who)}
     <div class="metric-strip">
       <div class="metric"><div class="metric-num ${gc}">${w.score}</div><div class="metric-label">${w.gate === 'time' ? '추천 시간 점수' : '산책 점수'}</div></div>
-      <div class="metric"><div class="metric-num">${s?.temp ? `${s.temp.min}~${s.temp.max}°` : '-'}</div><div class="metric-label">${esc(p.dateLabel.slice(5))} 기온</div></div>
+      <div class="metric"><div class="metric-num">${s?.temp ? `${s.temp.min}~${s.temp.max}°` : p.weather.mid?.temp?.min != null ? `${p.weather.mid.temp.min}~${p.weather.mid.temp.max}°` : '-'}</div><div class="metric-label">${esc(p.dateLabel.slice(5))} 기온</div></div>
       <div class="metric"><div class="metric-num ${pave != null && pave >= w.pavement.warnC ? 'indoor' : ''}">${pave != null ? pave + '°' : '-'}</div><div class="metric-label">노면 최고(추정)</div></div>
     </div>
     <p class="air-line">${p.weather.air ? `😷 미세먼지 ${esc(p.weather.air.gradeName)} (PM10 ${p.weather.air.pm10 ?? '-'} · PM2.5 ${p.weather.air.pm25 ?? '-'})` : s?.popMax != null ? `☔ 강수확률 최대 ${s.popMax}%` : ''}</p>
     <p class="safety-note">노면 온도는 날씨로 계산한 추정값이에요. 손등으로 바닥을 만져 보고, 아이가 힘들어하면 바로 멈춰 주세요. 수의사 안내가 먼저예요.</p>
+    ${basisBox(p)}
     ${hourBars(w.hourly, w.window)}
     ${weatherCard(w, hours)}
     <div class="sec"><h3>🌳 가까운 공원 <small>출발지 3km 안 · 카카오</small></h3>${parks.length ? `<ul class="places">${parks.map(placeRow).join('')}</ul>` : '<p class="empty">가까운 공원을 찾지 못했어요</p>'}</div>
+    <div class="actions try-save"><button type="button" class="act" data-save="결과를 저장해 두고 다시 보려면">💾 이 결과 저장하기</button><button type="button" class="act" data-save="산책을 꼬리일기에 남기려면">✍️ 꼬리일기에 남기기</button></div>
     ${LOCKED.map(lockedSection).join('')}
     <section class="try-cta-card" aria-label="베타 테스트 신청"><h3>여기부터는 베타 계정으로 볼 수 있어요</h3>
       <p>산책 코스, 가까운 동물병원·응급, 미용, 애견샵과 동반 가능 장소까지 전부 보여 드려요. 아이를 최대 5마리까지, 자주 걷는 곳도 저장할 수 있어요.</p>
@@ -186,6 +305,8 @@ function renderTry(p) {
       <a class="try-login-link" href="index.html?login=1">이미 계정이 있어요 · 로그인</a></section>
     <div class="sources">${(p.sources ?? []).map(x => `<span class="${x.status === 'ok' ? '' : 'bad'}">${esc(x.provider)} ${x.status === 'ok' ? '✓' : esc(x.status)}</span>`).join('')}<p>${esc(p.attribution)}</p></div>`;
   $('#tryResult').querySelectorAll('[data-lock]').forEach(b => b.onclick = () => openBeta(`'${b.dataset.lock}'부터는 베타 테스트 계정으로 볼 수 있어요. 신청하면 관리자가 승인한 뒤 이메일로 임시 비밀번호를 보내 드려요.`));
+  $('#tryResult').querySelectorAll('[data-save]').forEach(b => b.onclick = () => openBeta(`${b.dataset.save} 베타 테스트 계정이 필요해요. 계정이 있으면 판단 기록이 남고, 꼬리일기로 산책을 모아 볼 수 있어요.`));
   $('#tryResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+drawDog();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

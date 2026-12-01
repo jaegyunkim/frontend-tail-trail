@@ -2,6 +2,7 @@ import { mountShelter } from './shelter.js?v=0.1.6-25';
 import { ROLE_LABEL, DAY_NOTE, policyText, nextLoginText } from './role-policy.js?v=0.1.6';
 // 꼬리길 모바일 웹. 로그인·세션은 frontend-book-walking/auth.js(= frontend-go-fishing/auth.js)를 그대로 쓴다(토큰은 sessionStorage, 서버가 만료 최종 판단).
 import { errText } from './errors.js?v=0.1.6';
+import { basisBox } from './basis.js?v=0.1.6-33';
 import { state, api, health, login, logout, startTimer, setOnAuthLost, setOnMustChange, saveAuth, syncAccount, remaining, sessionMinutes, loginQuota } from './auth.js?v=0.1.6';
 
 const $ = s => document.querySelector(s);
@@ -472,6 +473,7 @@ function renderPlan({ id, plan: p }) {
     </div>
     <p class="air-line">${p.weather.air ? `😷 미세먼지 ${esc(p.weather.air.gradeName)} (PM10 ${p.weather.air.pm10 ?? '-'} · PM2.5 ${p.weather.air.pm25 ?? '-'})` : s?.popMax != null ? `☔ 강수확률 최대 ${s.popMax}%` : ''}</p>
     <p class="safety-note">노면 온도는 날씨로 계산한 추정값이에요. 손등으로 바닥을 만져 보고, 아이가 힘들어하면 바로 멈춰 주세요. 수의사 안내가 먼저예요.</p>
+    ${basisBox(p)}
     <details class="share-card"><summary>공유용 3줄 요약</summary><div class="card-lines">${p.card.map(l => `<p>${esc(l)}</p>`).join('')}</div></details>
     ${hourBars(w.hourly, w.window)}
     ${weatherCard(w, hours)}

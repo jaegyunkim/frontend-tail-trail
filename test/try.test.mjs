@@ -48,3 +48,35 @@ test('체험 화면의 비밀키 없음 · 스크립트 버전이 같다', () =>
   assert.doesNotMatch(read('try.js') + read('try.html'), /(yk_live_[0-9a-f]{8}|mr_[a-z]+_[A-Za-z0-9-]{8}|xoxb-\d|ntn_\d{6}|serviceKey=[A-Za-z0-9%])/);
   const v = [...read('try.html').matchAll(/\?v=([\d.]+)/g)].map(m => m[1]); assert.equal(new Set(v).size, 1);
 });
+
+test('판단 근거: 예보 발표·미세먼지 측정 시각과 출처, 노면 추정, 참고 정보 안내(오늘 탭·체험 공통)', async () => {
+  const { basisRows, basisBox, stamp } = await import('../basis.js');
+  assert.equal(stamp('202612011400'), '12/1 14:00'); assert.equal(stamp('2026-11-22 09:00'), '11/22 09:00'); assert.equal(stamp('x'), null);
+  const rows = basisRows({ ahead: 0, createdAt: '2026-12-01T05:30:00Z', weather: { short: { base: '202612011400' }, air: { station: '성동구', time: '2026-12-01 14:00' } } });
+  assert.deepEqual(rows.map(r => r[0]), ['날씨', '미세먼지', '노면 온도', '판단 시각']);
+  assert.match(rows[0][1], /기상청 단기예보 · 12\/1 14:00 발표/); assert.match(rows[1][1], /에어코리아 성동구 · 12\/1 14:00 측정.*검증 전/); assert.match(rows[2][1], /추정값/); assert.equal(rows[3][1], '12/1 14:30');
+  const far = basisRows({ ahead: 4, weather: { mid: { tmFc: '202612010600' } } });
+  assert.match(far[0][1], /중기예보 · 12\/1 06:00 발표/); assert.match(far[1][1], /반영하지 않았어요/);
+  const html = basisBox({ ahead: 0, weather: { air: { station: '<b>x', time: '' } } });
+  assert.ok(!html.includes('<b>x')); assert.match(html, /참고 정보/); assert.match(html, /수의사와 상담/); assert.doesNotMatch(html, /안전합니다|안전해요/);
+  for (const f of ['app.js', 'try.js']) assert.match(read(f), /\$\{basisBox\(p\)\}/, f);
+});
+test('체험 결과의 저장·꼬리일기 버튼은 베타 계정 안내로', () => { const j = read('try.js'); assert.match(j, /data-save="결과를 저장/); assert.match(j, /querySelectorAll\('\[data-save\]'\)\.forEach\(b => b\.onclick = \(\) => openBeta\(/); });
+test('이용 신청: 신청 뒤 흐름·예상 승인 시간(보통 하루 안)·베타 혜택, 돌아가기는 로그인 화면으로', () => {
+  const r = read('register.html');
+  assert.match(r, /class="reg-flow"/); assert.match(r, /보통 하루 안에/); assert.match(r, /베타 계정으로 쓸 수 있는 것/);
+  assert.match(r, /href="index\.html\?login=1">로그인 화면으로 돌아가기/); assert.match(r, /href="try\.html"/);
+});
+
+test('체험 캐릭터: app.js 의 캐릭터 표·매칭 코드와 한 글자도 다르지 않다', () => {
+  const a = read('app.js'), j = read('try.js');
+  const from = s => s.slice(s.indexOf('const BREEDS = {'), s.indexOf('\n', s.indexOf('const avatar = ')));
+  assert.ok(from(a).length > 2000); assert.equal(from(j), from(a));
+});
+test('체험 1단계: 로그인 후 오늘 탭처럼 아이 카드(캐릭터)·추가 카드·말풍선·캐릭터 고르기, 고른 그림을 보낸다', () => {
+  const h = read('try.html'), j = read('try.js');
+  for (const id of ['dogPickCur', 'btnMoreDog', 'dogSay', 'dogAvatar', 'dogAvatarKind']) assert.ok(h.includes(`id="${id}"`), id);
+  assert.match(h, /id="btnMoreDog" class="dog-pick-card add"/);
+  assert.match(j, /\$\('#dogPickCur'\)\.innerHTML = `\$\{avatar\(d\)\}/); assert.match(j, /class="ava-opt/); assert.match(j, /\.\.\.\(draft\.art \? \{ avatar: draft\.art \} : \{\}\)/);
+  assert.match(j, /\$\{agentSay\(w, who\)\}/);
+});

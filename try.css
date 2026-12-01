@@ -42,3 +42,10 @@
 .beta-list { margin: 0 0 16px; padding-left: 20px; font-size: 14.5px; line-height: 1.7; color: var(--ink2); }
 .try-foot { margin-top: 24px; padding: 0 4px; font-size: 13px; color: var(--mute); line-height: 1.6; text-align: center; }
 .try-foot a { color: var(--accent-text); font-weight: 700; }
+.try-save { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.try-save .act { justify-content: center; }
+.try .dog-pick { margin-bottom: 4px; }
+.try .dog-pick-card { border: 1.5px solid var(--hair); border-radius: var(--r-sm); background: var(--card); padding: 10px 8px; }
+.try .dog-pick-card.add .lock-tag { margin-top: 2px; }
+.try .agent-say.mini { margin: 4px 0 16px; }
+.try .field .ava-grid { margin-top: 0; }

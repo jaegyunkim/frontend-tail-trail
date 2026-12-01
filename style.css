@@ -1191,3 +1191,18 @@ html { scroll-padding-top: 76px; scroll-padding-bottom: calc(var(--tabbar) + 84p
 /* H5: 결과 화면 산책 코스 버튼 4개(지도·길찾기·두루누비·다녀왔어요)가 한 개만 줄넘김되지 않게: 좁으면 2×2, 넓으면 한 줄 4칸 */
 .course .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 560px) { .course .links { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 판단 근거(basis.js): 데이터 출처·발표/측정 시각·추정 여부 + 참고 정보 안내 */
+.basis-box { margin-top: 14px; padding: 16px; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow); }
+.basis-box h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+.basis-box dl { margin: 0; display: grid; gap: 8px; }
+.basis-box dl > div { display: grid; grid-template-columns: 72px 1fr; gap: 8px; font-size: 13.5px; line-height: 1.5; }
+.basis-box dt { color: var(--mute); font-weight: 700; }
+.basis-box dd { margin: 0; color: var(--ink2); word-break: keep-all; }
+.basis-note { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--soft); font-size: 13px; line-height: 1.55; color: var(--ink2); }
+/* 이용 신청: 신청 뒤 흐름·혜택 */
+.reg-flow { margin: 0 0 18px; padding: 14px; border-radius: var(--r-sm); background: var(--accent-soft); font-size: 14px; line-height: 1.6; color: var(--ink2); }
+.reg-flow b { color: var(--accent-text); }
+.reg-flow ol, .reg-flow ul { margin: 6px 0 0; padding-left: 20px; }
+.reg-flow ul { margin-top: 10px; }
+.reg-flow .reg-sub { display: block; margin-top: 10px; font-weight: 800; color: var(--ink); }
