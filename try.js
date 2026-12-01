@@ -390,9 +390,20 @@ function saveAddress(d) {
 }
 const coarseAddress = d => [d.sido, d.sigungu, d.bname1 || d.bname || ''].filter(Boolean).join(' ');
 $('#addrClose').onclick = () => $('#addrDialog').close();
+// 주소 검색(카카오)을 못 불러오거나 쓰기 어려울 때: 동네 이름을 직접 입력. 위치 확인은 판단할 때 서버가 한다(못 찾으면 그때 안내)
+const MANUAL_RE = /^[가-힣0-9A-Za-z .·-]{2,40}$/;
+function showManual(focus = true) { $('#addrManual').hidden = false; $('#addrManualOpen').hidden = true; if (focus) $('#addrManualInput').focus(); }
+$('#addrManualOpen').onclick = () => showManual();
+$('#addrManual').onsubmit = e => {
+  e.preventDefault();
+  const v = $('#addrManualInput').value.trim().replace(/\s+/g, ' ');
+  if (!MANUAL_RE.test(v)) { $('#addrMsg').textContent = '동네 이름을 2~40자로 적어 주세요(한글·숫자·영문)'; return; }
+  $('#addrDialog').close(); setOrigin(v, v); rememberOrigin(v);
+};
 $('#btnAddr').onclick = async () => {
-  const dlg = $('#addrDialog'), box = $('#postcodeBox'); $('#addrMsg').textContent = ''; box.innerHTML = ''; dlg.showModal();
-  try { await loadPostcode(); } catch (e) { $('#addrMsg').textContent = errText(e); return; }
+  const dlg = $('#addrDialog'), box = $('#postcodeBox'); $('#addrMsg').textContent = ''; box.innerHTML = ''; box.hidden = false;
+  $('#addrManual').hidden = true; $('#addrManualOpen').hidden = false; $('#addrManualInput').value = ''; dlg.showModal();
+  try { await loadPostcode(); } catch (e) { box.hidden = true; $('#addrMsg').textContent = `${errText(e)} 아래에 동네 이름을 직접 적어 주세요.`; showManual(); return; }
   new window.daum.Postcode({ width: '100%', height: '100%', oncomplete: d => { dlg.close(); const a = coarseAddress(d); setOrigin(a, a); saveAddress(d); rememberOrigin(a); } }).embed(box, { autoClose: false });
 };
 
@@ -425,7 +436,7 @@ $('#tryForm').onsubmit = async e => {
   const msg = $('#tryMsg'); msg.textContent = '';
   if (getLeft() <= 0) { openBeta(LIMIT_MSG); return; }
   if (!sel.size || !sel.age) { msg.textContent = '아이의 크기와 나이를 골라 주세요'; return; }
-  if (!origin) { msg.textContent = '출발지를 골라 주세요(현재 위치 또는 주소)'; return; }
+  if (!origin) { msg.textContent = "출발지를 골라 주세요('주소로 찾기')"; return; }
   const btn = $('#btnTry'); busy = true; btn.disabled = true; btn.textContent = '날씨와 가까운 공원을 살피는 중…';
   try {
     const { plan, limit } = await api('/v1/demo/plan', { method: 'POST', noAuth: true, timeoutMs: 30000, body: JSON.stringify({ origin: origin.value, date: DATES[sel.date], dog: { name: $('#dogName').value.trim() || '우리 아이', size: sel.size, age: sel.age, flatFace: $('#dogFlat').checked, thickCoat: $('#dogCoat').checked, ...(draft.art ? { avatar: draft.art } : {}) } }) });

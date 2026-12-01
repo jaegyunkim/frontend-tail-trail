@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=0.1.6-43">
-  <link rel="stylesheet" href="try.css?v=0.1.6-49">
+  <link rel="stylesheet" href="try.css?v=0.1.6-53">
 </head>
 <body>
   <div class="app try">
@@ -92,6 +92,11 @@
     <p class="muted small-text">동네나 도로명으로 찾아 주세요. 정확한 주소는 저장하지 않고, 시·군·구·동 이름까지만 써요.</p>
     <div id="postcodeBox" class="postcode-box"></div>
     <p id="addrMsg" class="msg" role="alert"></p>
+    <button type="button" id="addrManualOpen" class="try-op-link addr-manual-link">주소 검색이 안 되나요? 동네 이름 직접 입력</button>
+    <form id="addrManual" class="addr-manual" hidden>
+      <label class="field"><span>동네 이름</span><input id="addrManualInput" maxlength="40" placeholder="예: 성수동, 해운대구 우동" autocomplete="off" enterkeyhint="done"></label>
+      <button type="submit" class="primary">이 동네로 정하기</button>
+    </form>
   </dialog>
 
   <dialog id="geoDialog" class="sheet" aria-labelledby="geoTitle">
@@ -136,7 +141,7 @@
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="config.js?v=0.1.6"></script>
   <script src="telemetry.js?v=0.1.6"></script>
-  <script src="try.js?v=0.1.6-52" type="module"></script>
+  <script src="try.js?v=0.1.6-53" type="module"></script>
   <script src="visit.js?v=0.1.6" type="module"></script>
 </body>
 </html>

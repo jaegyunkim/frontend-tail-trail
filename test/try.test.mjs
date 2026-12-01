@@ -205,3 +205,11 @@ test('체험 전환: 출발지를 정하면(주소로 찾기·지난번 주소) 
   assert.match(f, /if \(!originStepSent\) \{ originStepSent = true;/); assert.match(f, /step\('try_origin'\)/);
   assert.ok(j.indexOf('const step = ') < j.indexOf('restoreOrigin();'), 'step 이 먼저 정의돼야 지난번 주소도 센다');
 });
+test('주소 검색을 못 불러오면 동네 이름 직접 입력으로 출발지를 정한다(언제든 링크로도 열 수 있음)', () => {
+  const h = read('try.html'), j = read('try.js');
+  assert.match(h, /id="addrManualOpen"/); assert.match(h, /<form id="addrManual" class="addr-manual" hidden>/); assert.match(h, /id="addrManualInput" maxlength="40"/);
+  assert.match(j, /catch \(e\) \{ box\.hidden = true; [^\n]*showManual\(\); return; \}/);
+  assert.match(j, /MANUAL_RE = \/\^\[가-힣0-9A-Za-z \.·-\]\{2,40\}\$\//);
+  const f = j.slice(j.indexOf("$('#addrManual').onsubmit"), j.indexOf('let postcodeLoading') > 0 ? j.indexOf("$('#btnAddr').onclick") : undefined);
+  assert.match(f, /setOrigin\(v, v\); rememberOrigin\(v\);/); assert.doesNotMatch(f, /saveAddress/);
+});

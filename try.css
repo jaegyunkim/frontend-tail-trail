@@ -69,3 +69,7 @@
 .try-share { margin: 12px 0 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .try-share .act { justify-content: center; }
 .try-share .act:disabled { opacity: .55; }
+.addr-manual-link { display: block; margin: 10px auto 0; }
+.addr-manual { margin-top: 12px; }
+.addr-manual .field { margin-bottom: 10px; }
+.addr-manual .primary { width: 100%; }
