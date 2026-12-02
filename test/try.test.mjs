@@ -215,3 +215,10 @@ test('주소 검색을 못 불러오면 동네 이름 직접 입력으로 출발
   assert.ok(f.indexOf('/v1/demo/resolve') < f.indexOf("$('#addrDialog').close()"), '서버 확인 뒤에만 창을 닫고 출발지를 정한다');
   assert.match(f, /rememberOrigin\(v\);/); assert.match(f, /saveAddress\(\{ sido: r\.sido, sigungu: r\.sigungu, bname: r\.dong \}\)/);
 });
+test('글꼴: 사용자 화면(첫 화면·체험·가입)은 Pretendard 하나만 불러오고 Google Fonts(Noto) CSS 는 받지 않는다', () => {
+  for (const f of ['index.html', 'try.html', 'register.html']) {
+    const h = read(f);
+    assert.doesNotMatch(h, /fonts\.googleapis\.com/, f); assert.match(h, /pretendardvariable-dynamic-subset\.min\.css/, f);
+    assert.match(h, /<link rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net" crossorigin>/, f);
+  }
+});
