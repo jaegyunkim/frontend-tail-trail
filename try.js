@@ -394,11 +394,20 @@ $('#addrClose').onclick = () => $('#addrDialog').close();
 const MANUAL_RE = /^[가-힣0-9A-Za-z .·-]{2,40}$/;
 function showManual(focus = true) { $('#addrManual').hidden = false; $('#addrManualOpen').hidden = true; if (focus) $('#addrManualInput').focus(); }
 $('#addrManualOpen').onclick = () => showManual();
-$('#addrManual').onsubmit = e => {
+$('#addrManual').onsubmit = async e => {
   e.preventDefault();
-  const v = $('#addrManualInput').value.trim().replace(/\s+/g, ' ');
-  if (!MANUAL_RE.test(v)) { $('#addrMsg').textContent = '동네 이름을 2~40자로 적어 주세요(한글·숫자·영문)'; return; }
-  $('#addrDialog').close(); setOrigin(v, v); rememberOrigin(v);
+  const v = $('#addrManualInput').value.trim().replace(/\s+/g, ' '), btn = $('#addrManual button[type=submit]'), m = $('#addrMsg');
+  if (!MANUAL_RE.test(v)) { m.textContent = '동네 이름을 2~40자로 적어 주세요(한글·숫자·영문)'; return; }
+  if (btn.disabled) return; btn.disabled = true; m.textContent = '';
+  // 정하기 전에 서버에서 실제 위치를 확인한다(판단할 때가 아니라 지금 틀린 이름을 알려 준다). 확인되면 동 단위로 주소 통계에도 남긴다
+  try {
+    const r = await api(`/v1/demo/resolve?q=${encodeURIComponent(v)}`, { noAuth: true, timeoutMs: 10000 });
+    $('#addrDialog').close(); setOrigin(v, r.label ? `${v} · ${r.label}` : v); rememberOrigin(v);
+    if (r.sido) saveAddress({ sido: r.sido, sigungu: r.sigungu, bname: r.dong });
+  } catch (err) {
+    const t = errText(err).replace(/([^.?!])$/, '$1.');
+    m.textContent = err?.status === 400 ? `${t} 다른 이름(예: 구 이름과 함께)으로 다시 적어 주세요.` : `${t} 잠시 후 다시 시도해 주세요.`;
+  } finally { btn.disabled = false; }
 };
 $('#btnAddr').onclick = async () => {
   const dlg = $('#addrDialog'), box = $('#postcodeBox'); $('#addrMsg').textContent = ''; box.innerHTML = ''; box.hidden = false;

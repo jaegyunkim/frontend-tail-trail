@@ -211,5 +211,7 @@ test('주소 검색을 못 불러오면 동네 이름 직접 입력으로 출발
   assert.match(j, /catch \(e\) \{ box\.hidden = true; [^\n]*showManual\(\); return; \}/);
   assert.match(j, /MANUAL_RE = \/\^\[가-힣0-9A-Za-z \.·-\]\{2,40\}\$\//);
   const f = j.slice(j.indexOf("$('#addrManual').onsubmit"), j.indexOf('let postcodeLoading') > 0 ? j.indexOf("$('#btnAddr').onclick") : undefined);
-  assert.match(f, /setOrigin\(v, v\); rememberOrigin\(v\);/); assert.doesNotMatch(f, /saveAddress/);
+  assert.match(f, /api\(`\/v1\/demo\/resolve\?q=\$\{encodeURIComponent\(v\)\}`, \{ noAuth: true/);
+  assert.ok(f.indexOf('/v1/demo/resolve') < f.indexOf("$('#addrDialog').close()"), '서버 확인 뒤에만 창을 닫고 출발지를 정한다');
+  assert.match(f, /rememberOrigin\(v\);/); assert.match(f, /saveAddress\(\{ sido: r\.sido, sigungu: r\.sigungu, bname: r\.dong \}\)/);
 });
