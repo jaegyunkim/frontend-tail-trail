@@ -229,3 +229,10 @@ test('서비스워커: 그림은 설치 때 한꺼번에 받지 않고, 앱 배�
   assert.match(sw, /if \(isArt\(u\)\)/);
   for (const f of ['try.js', 'app.js']) assert.match(read(f), /addEventListener\('load', reg, \{ once: true \}\)/, f);
 });
+test('접근성: 결과는 짧게 알리고 초점을 옮김(전체 aria-live 아님), 라디오 묶음 방향키, 바닥글 링크 44px, 베타 표시 대비', () => {
+  const h = read('try.html'), j = read('try.js'), c = read('try.css');
+  assert.match(h, /<div id="tryResult" class="result" tabindex="-1" aria-label="산책 신호 결과"><\/div><p id="tryStatus" class="sr-only" role="status" aria-live="polite">/);
+  assert.match(j, /\$\('#tryResult'\)\.focus\(\{ preventScroll: true \}\)/); assert.match(j, /prefers-reduced-motion/);
+  assert.match(j, /closest\?\.\('\[role=radiogroup\]'\)/);
+  assert.match(c, /\.try-foot a, \.try-foot \.try-op-link \{ display: inline-block; padding: 12px 4px; min-height: 44px; \}/); assert.match(c, /\.lock-tag \{[^}]*color: #9A4507/);
+});

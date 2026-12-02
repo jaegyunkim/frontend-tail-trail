@@ -300,6 +300,12 @@ function chips(el, items, current, onPick) {
   el.innerHTML = items.map(i => `<button type="button" class="chip${i.sub ? ' two' : ''}" role="radio" aria-checked="${i.id === current}" data-id="${esc(i.id)}">${i.sub ? `<span class="chip-main">${esc(i.label)}</span><span class="chip-sub">${esc(i.sub)}</span>` : esc(i.label)}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; el.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-checked', String(c === b))); onPick(b.dataset.id); };
 }
+// 라디오 묶음 방향키: ←↑ 이전, →↓ 다음(끝에서 처음으로). 고르면 바로 선택된다(라디오 버튼과 같은 동작)
+document.addEventListener('keydown', e => {
+  const g = e.target.closest?.('[role=radiogroup]'); if (!g || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const items = [...g.querySelectorAll('[role=radio]')], i = items.indexOf(e.target.closest('[role=radio]')); if (i < 0) return;
+  e.preventDefault(); const n = items[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length]; n.focus(); n.click();
+});
 chips($('#dogSize'), SIZES, sel.size, v => { sel.size = v; $('#dogSizeHint').textContent = SIZE_EX[v]; drawDog(); });
 chips($('#dogAge'), AGES, sel.age, v => { sel.age = v; $('#dogAgeHint').textContent = AGE_HINT[v]; drawDog(); });
 for (const id of ['#dogFlat', '#dogCoat']) $(id).addEventListener('change', drawDog);
@@ -498,7 +504,10 @@ function renderTry(p, who = dogBody()) {
   $('#tryResult').querySelector('[data-share-img]').onclick = () => shareResult(p, who);
   $('#tryResult').querySelector('[data-share-link]').onclick = shareLink;
   $('#tryResult').querySelectorAll('[data-save]').forEach(b => b.onclick = () => openBeta(`${b.dataset.save} 베타 테스트 계정이 필요해요. 계정이 있으면 판단 기록이 남고, 꼬리일기로 산책을 모아 볼 수 있어요.`));
-  $('#tryResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // 화면 읽기: 결과 전체를 한꺼번에 읽지 않게 짧게 알리고, 초점을 결과로 옮겨 이어서 읽게 한다
+  $('#tryStatus').textContent = ''; setTimeout(() => { $('#tryStatus').textContent = '산책 신호 결과가 나왔어요.'; }, 50);
+  $('#tryResult').focus({ preventScroll: true });
+  $('#tryResult').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 drawDog(); drawLeft();
 // 서비스 워커는 페이지를 다 받은 뒤 등록(첫 화면을 받는 동안 설치가 끼어들지 않게)
