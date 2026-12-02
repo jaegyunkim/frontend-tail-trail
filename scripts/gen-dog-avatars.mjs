@@ -1,4 +1,4 @@
-// 꼬리길 강아지 캐릭터(임시 디자인) 생성기: assets/dogs/{종류}-{1~5}.svg 25장을 만든다. 사용: node scripts/gen-dog-avatars.mjs
+// 오늘의하루 강아지 캐릭터(임시 디자인) 생성기: assets/dogs/{종류}-{1~5}.svg 25장을 만든다. 사용: node scripts/gen-dog-avatars.mjs
 // 종류 5개(소형·중형·대형·단두종·털 두꺼운 아이) × 모양 5개(색·무늬·반다나)이고, 나이(강아지·노령견)는 화면에서 배지로 표시한다.
 // 캔바에서 정식 캐릭터를 만들면 같은 파일 이름(small-1.svg … coat-5.svg, 512×512 투명 배경)으로 바꿔 끼우기만 하면 된다. docs/design/dog-characters.md 참고.
 import fs from 'node:fs';

@@ -1,4 +1,4 @@
-/* 꼬리길 모바일 웹 — 기획 리뷰 문서(tail_trail.html)의 톤을 따른다:
+/* 오늘의하루 모바일 웹 — 기획 리뷰 문서(tail_trail.html)의 톤을 따른다:
    Crisp White(#FFFFFF) + Cobalt(#2563EB/#1E3A8A) + Teal(#0F766E), 머리선(hairline) 구분, 0px 이미지 모서리, 숫자는 JetBrains Mono */
 :root {
   --paper: #FFFFFF; --ink: #111317; --ink2: #272C35; --mute: #4B5563; --hair: #DCE1E7; --soft: #F3F6FA;
@@ -158,7 +158,7 @@ input, select, textarea { font-size: 16px; }
 
 .admin-link { display: inline-flex; align-items: center; text-decoration: none; min-height: 44px; }
 
-/* ---- v0.1.3: 기록·의견·오늘의 추천·자주 걷는 곳·설정(frontend-go-fishing 기능을 꼬리길 톤으로) ---- */
+/* ---- v0.1.3: 기록·의견·오늘의 추천·자주 걷는 곳·설정(frontend-go-fishing 기능을 오늘의하루 톤으로) ---- */
 .icon-btn { background: var(--card); border: 1px solid var(--hair); min-width: 44px; min-height: 44px; font-size: 18px; line-height: 1; padding: 0; }
 .top-right { gap: 6px; }
 .notes { margin: 18px 0 0; border-top: 1px solid var(--hair); padding-top: 10px; font-size: 13px; color: var(--mute); }
@@ -306,7 +306,7 @@ details.sec summary { font-weight: 700; min-height: 32px; cursor: pointer; }
 .audio p.script { background: rgba(255,255,255,.12); border-radius: var(--r-sm); padding: 12px; }
 .sources { border-top: 0; text-align: left; padding: 6px 4px; }
 
-/* 오늘의 꼬리길 말풍선·잠금 */
+/* 오늘의하루 말풍선·잠금 */
 .today-tip { border-top: 0; border-radius: var(--r); background: var(--card); box-shadow: var(--shadow); border-left: 5px solid var(--sun); }
 .today-tip-head { color: var(--accent-text); }
 .ai-lock { border-radius: var(--r); }
@@ -496,7 +496,7 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .plan-form .origin-tile[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .origin-gps { box-shadow: 0 1px 3px rgba(15,23,42,.08); }
 .origin-sub { margin-top: 18px; }
-/* ===== 디자인 통일 v0.4.0 (캔바 '꼬리길 UI 디자인 시스템': 관리자 화면 admin.css 와 같은 색·모서리·버튼) ===== */
+/* ===== 디자인 통일 v0.4.0 (캔바 '오늘의하루 UI 디자인 시스템': 관리자 화면 admin.css 와 같은 색·모서리·버튼) ===== */
 :root { --warn: #B45309; --bad: #991B1B; --info: #3B82C4; }
 .primary { min-height: 52px; border-radius: var(--r-sm); font-weight: 800; }
 .primary.small { min-height: 44px; }
@@ -610,7 +610,7 @@ button.act.act-primary .act-go { color: var(--on-accent); }
 .empty-go { justify-content: center; margin: 4px 0 12px; }
 @media (prefers-reduced-motion: reduce) { .places a.link-btn:active, .links a:active { transform: none; } }
 
-/* ===== 꼬리길 v0.1.0: 강아지 산책 화면(북 워킹 디자인 토큰 그대로, 판단 카드·시간대 막대·응급 강조만 추가) ===== */
+/* ===== 오늘의하루 v0.1.0: 강아지 산책 화면(북 워킹 디자인 토큰 그대로, 판단 카드·시간대 막대·응급 강조만 추가) ===== */
 .dog-chips .chips { margin: 0; }
 .dog-empty { margin: 0 0 8px; color: var(--ink2); font-size: 14px; }
 .dog-hero { border-radius: var(--r); padding: 16px; margin: 4px 0 14px; color: var(--on-accent); background: var(--accent); box-shadow: var(--shadow); }
@@ -782,7 +782,7 @@ label > .clearable { margin-top: 6px; }
 @media (max-width:560px){.diary-form .row.diary-trio{grid-template-columns:1fr 1fr}.diary-form .row.diary-trio>.field:last-child{grid-column:1 / -1}}
 
 /* =====================================================================================
-   꼬리길 디자인 시스템 v1.0 (design/UI_UX_DESIGN_SPEC.md · design-tokens.json)
+   오늘의하루 디자인 시스템 v1.0 (design/UI_UX_DESIGN_SPEC.md · design-tokens.json)
    Warm Cream #FAF8F5 · Emerald #10B981 · Warm Coral #FF7A59 · Sunny Yellow #FBBF24 · 카드 20px · 본문 15px 이상
    흰 글자를 얹는 채움색은 대비(WCAG AA)를 위해 Emerald 600(#059669)을 쓰고, #10B981 은 신호등·링·포인트에 쓴다.
    항상 라이트(밝은 화면) 고정 — 다크 모드·화면 모드 설정 없음

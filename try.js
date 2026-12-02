@@ -1,4 +1,4 @@
-// 꼬리길 가입 없이 체험(첫 화면): 아이 1마리 → 출발지 1곳 → 날짜 → 산책 신호 확인하기(서버의 산책 판단).
+// 오늘의하루 가입 없이 체험(첫 화면): 아이 1마리 → 출발지 1곳 → 날짜 → 산책 신호 확인하기(서버의 산책 판단).
 // 결과는 '시간대별 판단 · 날씨 · 가까운 공원'까지만 보여 주고, 그 뒤 섹션은 제목만 두고 내용을 비워 베타 계정 신청으로 안내한다.
 // 서버(POST /v1/demo/plan)가 그 뒤 데이터를 아예 보내지 않으므로 화면에서 가린 게 아니라 원래 없는 것이다.
 // 아이 2마리째·장소 2곳째를 누르면 베타 테스트 신청 안내 창을 연다. 로그인·토큰은 쓰지 않는다.
@@ -219,7 +219,7 @@ $('#opinionForm').onsubmit = async e => {
   try {
     await api('/v1/demo/opinion', { method: 'POST', noAuth: true, timeoutMs: 15000, body: JSON.stringify({ rating, text }) });
     $('#opinionText').value = ''; $('#opinionCount').textContent = '0/500'; rating = null; setRating(null); $('#opinionDialog').close();
-    toast('소중한 의견 감사합니다! 더 나은 꼬리길로 보답할게요.');
+    toast('소중한 의견 감사합니다! 더 나은 오늘의하루로 보답할게요.');
   } catch (err) { m.textContent = errText(err) || '의견을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
   finally { $('#opinionSend').disabled = false; }
 };
@@ -247,7 +247,7 @@ export async function drawShareCard(p, who) {
   // 위: 신호 색 띠 + 신호등
   x.fillStyle = color; round(60, 60, W - 120, 300, 48); x.fill();
   [['#E5534B', 0], ['#F2C14E', 1], ['#3FB27F', 2]].forEach(([col, i]) => { x.beginPath(); x.arc(150 + i * 70, 140, 24, 0, Math.PI * 2); x.fillStyle = ({ go: 2, caution: 1, indoor: 0 })[gc] === i ? col : 'rgba(255,255,255,.25)'; x.fill(); });
-  x.fillStyle = '#fff'; x.font = `800 30px ${FONT}`; x.fillText('꼬리길 · 오늘의 산책 신호', 370, 150);
+  x.fillStyle = '#fff'; x.font = `800 30px ${FONT}`; x.fillText('오늘의하루 · 산책 신호', 370, 150);
   x.font = `900 76px ${FONT}`; x.fillText(SIGNAL_LABEL[gc] ?? w.gateName, 110, 290);
   // 아이 캐릭터 + 이름
   const img = await loadImg(caricatureSrc(characterFor(who).art));
@@ -274,10 +274,10 @@ async function shareResult(p, who) {
   const btn = $('#tryResult [data-share-img]'); if (btn) btn.disabled = true;
   try {
     const blob = await drawShareCard(p, who); if (!blob) throw new Error('이미지를 만들지 못했어요');
-    const file = new File([blob], '꼬리길-산책신호.png', { type: 'image/png' });
+    const file = new File([blob], '오늘의하루-산책신호.png', { type: 'image/png' });
     const text = `${who.name || '우리 아이'} 오늘 산책 신호: ${SIGNAL_LABEL[GC[p.walk.gate] ?? 'caution']} 🐾 우리 아이도 확인해 보세요`;
     if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: '꼬리길 산책 신호', text: `${text} ${SHARE_URL}` }); step('try_share'); } catch (e) { if (e?.name !== 'AbortError') throw e; }
+      try { await navigator.share({ files: [file], title: '오늘의하루 산책 신호', text: `${text} ${SHARE_URL}` }); step('try_share'); } catch (e) { if (e?.name !== 'AbortError') throw e; }
     } else {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       step('try_share'); toast('이미지를 저장했어요. 인스타그램 피드·스토리에 올려 보세요!', 4500);
@@ -286,7 +286,7 @@ async function shareResult(p, who) {
   finally { if (btn) btn.disabled = false; }
 }
 async function shareLink() {
-  const data = { title: '꼬리길 · 오늘 우리 아이, 나가도 될까요?', text: '가입 없이 1분, 우리 아이 산책 신호를 확인해 보세요 🐾', url: SHARE_URL };
+  const data = { title: '오늘의하루 · 오늘 우리 아이, 나가도 될까요?', text: '가입 없이 1분, 우리 아이 산책 신호를 확인해 보세요 🐾', url: SHARE_URL };
   try {
     if (navigator.share) { await navigator.share(data); step('try_share'); return; }
     await navigator.clipboard.writeText(SHARE_URL); step('try_share'); toast('링크를 복사했어요. 인스타그램 DM·카카오톡에 붙여 넣어 보세요!');
@@ -482,7 +482,7 @@ function renderTry(p, who = dogBody()) {
       <p>산책 코스, 가까운 동물병원·응급, 미용, 애견샵과 동반 가능 장소까지 전부 보여 드려요. <b>지금 입력한 ${esc(who.name || '우리 아이')}와 출발지가 그대로 이어져서</b> 가입하자마자 전체 결과를 볼 수 있어요.</p>
       <a class="primary block try-cta" href="register.html">베타 테스트 바로 가입하기</a>
       <a class="try-login-link" href="index.html?login=1">이미 계정이 있어요 · 로그인</a></section>
-    <section class="try-op-card" aria-label="의견 보내기"><div><b>체험해 보니 어땠나요?</b><p>좋았던 점, 아쉬운 점을 알려 주시면 꼬리길을 고치는 데 바로 써요.</p></div><button type="button" class="act" data-opinion>💬 의견 보내기</button></section>
+    <section class="try-op-card" aria-label="의견 보내기"><div><b>체험해 보니 어땠나요?</b><p>좋았던 점, 아쉬운 점을 알려 주시면 오늘의하루를 고치는 데 바로 써요.</p></div><button type="button" class="act" data-opinion>💬 의견 보내기</button></section>
     <div class="sources">${(p.sources ?? []).map(x => `<span class="${x.status === 'ok' ? '' : 'bad'}">${esc(x.provider)} ${x.status === 'ok' ? '✓' : esc(x.status)}</span>`).join('')}<p>${esc(p.attribution)}</p></div>`;
   $('#tryResult').querySelectorAll('[data-lock]').forEach(b => b.onclick = () => openBeta(`'${b.dataset.lock}'부터는 베타 테스트 계정으로 볼 수 있어요. 1분이면 바로 가입하고 이어서 쓸 수 있어요.`));
   $('#tryResult').querySelector('[data-opinion]').onclick = openOpinion;

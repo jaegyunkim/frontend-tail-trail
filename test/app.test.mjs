@@ -57,7 +57,7 @@ test('출발지 고르기 상태·함수가 정의돼 있다(없으면 오늘 �
   // 같은 이름을 두 번 선언하지 않는다
   for (const n of ['here', 'locating', 'originValue', 'dogDraft', 'dogFull', 'dogSub', 'sizeLabel', 'avatar']) assert.equal((a.match(new RegExp(`^(?:let|const|function) ${n}\\b`, 'gm')) || []).length, 1, n);
 });
-test('관리자 화면: 어디물어와 같은 메뉴(신청 승인·AI 연결·스킬 포함)와 꼬리길 전용 플랜·코스', () => {
+test('관리자 화면: 어디물어와 같은 메뉴(신청 승인·AI 연결·스킬 포함)와 오늘의하루 전용 플랜·코스', () => {
   const h = read('admin.html'), a = read('admin.js'), c = read('admin.css');
   const tabs = [...h.matchAll(/<button data-v="(\w+)"[^>]*>([^<]+)<\/button>/g)].map(m => [m[1], m[2]]);
   assert.deepEqual(tabs, [['requests', '신청 승인'], ['model', 'AI 연결'], ['users', '사용자'], ['sessions', '세션'], ['usage', '사용량'], ['visits', '접속현황'], ['funnel', '체험 전환'], ['addresses', '주소 통계'], ['chats', '대화 로그'], ['logins', '로그인 기록'], ['reports', '리포트'], ['skills', '스킬'], ['plans', '플랜·코스'], ['opinions', '의견 보내기'], ['actions', '작업 기록']]);

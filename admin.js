@@ -1,10 +1,10 @@
 import { errText } from './errors.js?v=0.1.6';
 import { ROLE_LABEL, policyText, limitsText, DAY_NOTE } from './role-policy.js?v=0.1.6';
-import { approvalMailto } from './approval-email.js?v=0.1.6';
+import { approvalMailto } from './approval-email.js?v=0.1.6-1';
 import { visitsHtml } from './admin-visits.js?v=0.1.6';
 import { pct } from './admin-visits.js?v=0.1.6';
 import { regResendButton, findAccountId, resendPath, resendConfirmHtml, resendDone, resendFail } from './admin-resend.js?v=0.1.6-31';
-// 꼬리길 관리자 화면(backend-go-fishing/frontend-go-fishing 운영관리와 동일 구성 + 플랜·코스 탭): 계정·세션·사용량·대화 로그·로그인/작업 기록. 관리자 계정으로 로그인한 탭에서만 동작.
+// 오늘의하루 관리자 화면(backend-go-fishing/frontend-go-fishing 운영관리와 동일 구성 + 플랜·코스 탭): 계정·세션·사용량·대화 로그·로그인/작업 기록. 관리자 계정으로 로그인한 탭에서만 동작.
 import { state, api, health, startTimer, syncAccount, setOnAuthLost, logout } from './auth.js?v=0.1.6';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -113,7 +113,7 @@ async function loadCreditLog() {
     if (!c.configured) { box.innerHTML = '<h2>크레딧 사용 기록</h2><p class="sub">DB가 없어 서버 로그에만 남아요.</p>'; return; }
     const per = (title, u) => u ? `<tr><td>${title}</td><td class="num">${n(u.calls)}번</td><td class="num"><b>${n(u.credits)}</b></td><td class="num">${u.growth == null ? '-' : '+' + n(u.growth)}</td><td class="num">${u.unlogged == null ? '-' : n(u.unlogged)}</td><td class="sub">${u.bySource.map(s => esc(s.label) + ' ' + n(s.calls) + '번·' + n(s.credits)).join('<br>') || '-'}</td></tr>` : '';
     const rows = c.rows.map(r => `<tr><td>${dt(r.at)}</td><td>${r.kind === 'call' ? 'GPT 호출' : '<span class="sub">잔액 조회</span>'}</td><td>${esc(r.label)}</td><td>${esc(r.actor ?? '')}</td><td>${esc(r.model ?? '')}</td><td class="num">${r.kind === 'call' ? n(r.tokensIn) + '/' + n(r.tokensOut) : ''}</td><td class="num">${r.kind === 'call' ? (r.credits == null ? '-' : '<b>' + n(r.credits) + '</b>') : '<span class="sub">사용량 ' + n(r.usedAfter) + '</span>'}</td><td>${r.kind === 'call' ? (CL_STATUS[r.status] ?? esc(r.status ?? '')) + (r.note ? ' <span class="sub">' + esc(r.note) + '</span>' : '') : ''}</td></tr>`).join('');
-    box.innerHTML = `<h2>크레딧 사용 기록</h2><p class="sub">꼬리길이 GPT를 부를 때마다 어디서·누가 불렀는지와 실제로 줄어든 크레딧(호출 직전·직후 잔액 차이)을 남겨요. 산책 판단 등 사용자 기능은 GPT를 쓰지 않아요. '기록 밖'은 잔액 기준 전체 사용량이 꼬리길 기록보다 더 늘어난 양이에요(같은 키를 다른 곳에서 쓴 경우).</p>
+    box.innerHTML = `<h2>크레딧 사용 기록</h2><p class="sub">오늘의하루가 GPT를 부를 때마다 어디서·누가 불렀는지와 실제로 줄어든 크레딧(호출 직전·직후 잔액 차이)을 남겨요. 산책 판단 등 사용자 기능은 GPT를 쓰지 않아요. '기록 밖'은 잔액 기준 전체 사용량이 오늘의하루 기록보다 더 늘어난 양이에요(같은 키를 다른 곳에서 쓴 경우).</p>
       <div class="scroll"><table class="tbl"><tr><th>기간</th><th>GPT 호출</th><th>크레딧</th><th>전체 사용량 증가</th><th>기록 밖</th><th>어디서(많이 쓴 순)</th></tr>${per('최근 24시간', c.day)}${per('최근 7일', c.week)}${per('최근 30일', c.month)}</table></div>
       ${rows ? `<h3 style="margin-top:14px">최근 기록</h3><div class="scroll"><table class="tbl"><tr><th>시각</th><th>종류</th><th>어디서</th><th>누가</th><th>모델</th><th>토큰(입력/출력)</th><th>크레딧</th><th>결과</th></tr>${rows}</table></div>` : '<p class="sub">아직 기록이 없어요.</p>'}`;
   } catch (err) { box.innerHTML = '<h2>크레딧 사용 기록</h2><p class="sub">불러오지 못했어요: ' + esc(errText(err)) + '</p>'; }
@@ -364,7 +364,7 @@ async skills() {
   },
   async plans() {
     const [{ plans }, h] = await Promise.all([api('/v1/admin/plans?limit=100'), api('/healthz', { noAuth: true })]);
-    view.innerHTML = `<div class="tool"><h2>꼬리길 산책 판단(최근 100)</h2><div class="acts"><button id="syncCourses">두루누비 코스 지금 동기화</button></div></div>
+    view.innerHTML = `<div class="tool"><h2>오늘의하루 산책 판단(최근 100)</h2><div class="acts"><button id="syncCourses">두루누비 코스 지금 동기화</button></div></div>
     <p class="sub">두루누비 코스 ${n(h.courses?.count)}개 · 마지막 동기화 ${dt(h.courses?.syncedAt)} · 매일 05시 이후 자동 동기화 · 백엔드 v${esc(h.version)}</p>
     <div class="scroll"><table class="tbl"><tr><th>만든 시각</th><th>날짜</th><th>지역</th><th>아이</th><th class="num">산책 점수</th><th>코스</th></tr>
     ${plans.map(p => `<tr><td>${dt(p.created_at)}</td><td>${esc(p.walk_date)}</td><td>${esc(p.sigungu ?? '')}</td><td>${esc(({ small: '소형', medium: '중형', large: '대형' })[p.dog_size] ?? '')} ${esc(({ puppy: '강아지', adult: '성견', senior: '노령견' })[p.dog_age] ?? '')}</td><td class="num">${p.score ?? '-'} <span class="pill ${p.gate === 'go' ? 'ok' : p.gate === 'indoor' ? 'bad' : 'warn'}">${esc({ go: '지금 가기', time: '시간대', short: '짧게', indoor: '실내' }[p.gate] ?? p.gate ?? '')}</span></td><td>${esc(p.course ?? '-')}</td></tr>`).join('')}</table></div>${plans.length ? '' : '<div class="card"><p class="sub">아직 만든 플랜이 없어요.</p></div>'}`;

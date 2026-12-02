@@ -1,6 +1,6 @@
 {
-  "name": "꼬리길 · TailTrail",
-  "short_name": "꼬리길",
+  "name": "오늘의하루",
+  "short_name": "오늘의하루",
   "description": "오늘 우리 강아지가 걷기 좋은 시간과 길, 가까운 공원·동물병원·미용·애견샵을 알려 주는 애견 산책 도우미",
   "lang": "ko",
   "start_url": "./",

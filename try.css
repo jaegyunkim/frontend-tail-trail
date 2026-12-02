@@ -1,4 +1,4 @@
-/* 꼬리길 가입 없이 체험(try.html) 전용. 공통 모양은 style.css 를 그대로 쓰고, 체험에만 필요한 것만 둔다. */
+/* 오늘의하루 가입 없이 체험(try.html) 전용. 공통 모양은 style.css 를 그대로 쓰고, 체험에만 필요한 것만 둔다. */
 .try { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 .try .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
 .try-hero { padding: 6px 2px 18px; }

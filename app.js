@@ -1,6 +1,6 @@
 import { mountShelter } from './shelter.js?v=0.1.6-25';
 import { ROLE_LABEL, DAY_NOTE, policyText, nextLoginText } from './role-policy.js?v=0.1.6';
-// 꼬리길 모바일 웹. 로그인·세션은 frontend-book-walking/auth.js(= frontend-go-fishing/auth.js)를 그대로 쓴다(토큰은 sessionStorage, 서버가 만료 최종 판단).
+// 오늘의하루 모바일 웹. 로그인·세션은 frontend-book-walking/auth.js(= frontend-go-fishing/auth.js)를 그대로 쓴다(토큰은 sessionStorage, 서버가 만료 최종 판단).
 import { errText } from './errors.js?v=0.1.6';
 import { basisBox } from './basis.js?v=0.1.6-47';
 import { state, api, health, login, logout, startTimer, setOnAuthLost, setOnMustChange, saveAuth, syncAccount, remaining, sessionMinutes, loginQuota } from './auth.js?v=0.1.6';
@@ -763,7 +763,7 @@ const goBtn = (tab, label, ico) => `<div class="actions empty-go"><button type="
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.closest('.tabbar')) go(b.dataset.go); });
 const actBtn = (label, ico = '💬', go = '›') => `<span class="act-ico" aria-hidden="true">${ico}</span><span class="act-label">${esc(label)}</span><span class="act-go" aria-hidden="true">${go}</span>`;
 
-// ---------- (오늘의 말풍선·음성 기능은 꼬리길 1차에서 쓰지 않는다) ----------
+// ---------- (오늘의 말풍선·음성 기능은 오늘의하루 1차에서 쓰지 않는다) ----------
 let tipAudio = null;
 const hideTip = () => {};
 
@@ -798,7 +798,7 @@ $('#opinionForm').onsubmit = async e => {
   e.preventDefault(); const text = $('#opinionText').value.trim(), m = $('#opinionMsg');
   if (!text) { m.textContent = '의견을 한 줄이라도 적어 주세요.'; return; }
   $('#opinionSend').disabled = true; m.textContent = '';
-  try { await api('/v1/opinions', { method: 'POST', body: JSON.stringify({ rating, text }) }); $('#opinionText').value = ''; $('#opinionCount').textContent = '0/500'; rating = null; setRating(null); go('plan'); toast('소중한 의견 감사합니다! 더 나은 꼬리길으로 보답할게요.'); }
+  try { await api('/v1/opinions', { method: 'POST', body: JSON.stringify({ rating, text }) }); $('#opinionText').value = ''; $('#opinionCount').textContent = '0/500'; rating = null; setRating(null); go('plan'); toast('소중한 의견 감사합니다! 더 나은 오늘의하루로 보답할게요.'); }
   catch (err) { m.textContent = errText(err) || '의견을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
   finally { $('#opinionSend').disabled = false; }
 };

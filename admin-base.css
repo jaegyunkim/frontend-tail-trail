@@ -1,4 +1,4 @@
-/* 꼬리길 관리자 기본 스타일: frontend-go-fishing style.css 중 관리자 화면이 쓰는 부분만, 꼬리길 색(흰 바탕·코발트·청록)으로 옮겼다 */
+/* 오늘의하루 관리자 기본 스타일: frontend-go-fishing style.css 중 관리자 화면이 쓰는 부분만, 오늘의하루 색(흰 바탕·코발트·청록)으로 옮겼다 */
 :root { --bg: #FFFFFF; --panel: #FFFFFF; --panel2: #F3F6FA; --panelSoft: #F3F6FA; --line: #DCE1E7; --text: #111317; --ink: #111317; --dim: #4B5563; --sub: #4B5563;
   --cyan: #2563EB; --blue: #1E3A8A; --acc: #2563EB; --accInk: #1E3A8A; --accSoft: #EAF1FF; --accLine: #BFD3FB; --ok: #0F766E; --warn: #B45309; --info: #2563EB; --bad: #B91C1C;
   --grad: linear-gradient(135deg, #2563EB, #1E3A8A); --r: 0px; color-scheme: light; }

@@ -153,7 +153,7 @@ test('링크 미리보기(OG): 첫 주소·체험·신청에 제목·설명·120
   for (const f of ['index.html', 'try.html', 'register.html']) {
     const h = read(f);
     for (const k of ['og:title', 'og:description', 'og:url', 'og:image', 'twitter:card']) assert.ok(h.includes(k), f + ' ' + k);
-    assert.match(h, /og:image" content="https:\/\/jaegyunkim\.github\.io\/frontend-tail-trail\/assets\/og-image\.jpg"/, f);
+    assert.match(h, /og:image" content="https:\/\/jaegyunkim\.github\.io\/frontend-tail-trail\/assets\/og-image\.jpg(\?v=[\d.-]+)?"/, f);
   }
   assert.ok(fs.existsSync(new URL('../assets/og-image.jpg', import.meta.url)));
 });

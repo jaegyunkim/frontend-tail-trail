@@ -114,7 +114,7 @@ table th,table td{border-color:var(--line)}
 .rep-hours i{display:block;background:var(--grad,linear-gradient(180deg,#06b6d4,#2563eb));border-radius:0 2px 0 0}.rep-hours i.err{background:#e11d48}
 .rep-axis{display:flex;justify-content:space-between;font-size:10.5px;color:var(--sub);margin-bottom:8px}
 
-/* ---- 꼬리길 관리자 모바일 최적화 v0.1.5 (390px 기준) ---- */
+/* ---- 오늘의하루 관리자 모바일 최적화 v0.1.5 (390px 기준) ---- */
 .card form .ghost-btn,.llm-form .ghost-btn{background: var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:600}
 .mini-btn{border-radius:0;background:var(--accSoft);border-color:var(--accLine);color:var(--accInk)}
 @media (max-width:720px){
@@ -205,7 +205,7 @@ dialog{border:0;border-radius:20px;box-shadow:0 20px 50px rgba(31,42,36,.25)}
 @media (max-width:720px){.top-right .link-btn{font-size:13px;padding:8px 10px}}
 .settings label.inline{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:4px 0 8px}.settings label.inline input{width:auto;min-height:0}
 
-/* ===== 디자인 통일 v0.4.0 (캔바 '꼬리길 UI 디자인 시스템' 기준, 서비스 화면 style.css 와 같은 색·글꼴·모서리·버튼) ===== */
+/* ===== 디자인 통일 v0.4.0 (캔바 '오늘의하루 UI 디자인 시스템' 기준, 서비스 화면 style.css 와 같은 색·글꼴·모서리·버튼) ===== */
 :root { --bg: #F7F5EF; --panel: #FFFFFF; --panel2: #F4F3EE; --panelSoft: #EEF4EF; --line: #E4E0D6; --text: #1F2A24; --ink: #1F2A24; --dim: #5F6B64; --sub: #5F6B64;
   --cyan: #2F6B4F; --blue: #24553F; --acc: #2F6B4F; --accInk: #24553F; --accSoft: #E6F0E9; --accLine: #B9D3C3; --ok: #2F6B4F; --warn: #B45309; --info: #3B82C4; --bad: #991B1B;
   --grad: linear-gradient(135deg, #2F6B4F, #24553F); --r: 12px; --shadow: 0 1px 2px rgba(31,42,36,.05), 0 4px 14px rgba(31,42,36,.06); }
@@ -301,7 +301,7 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 }
 @media (max-width: 360px) { .vz-kpis, .vz-sum { grid-template-columns: 1fr; } }
 .vz-dl { display: block; } .vz-pc { white-space: nowrap; margin-left: 2px; }
-/* 접속현황 기기·지역 v0.4.17 — frontend-go-fishing 과 같은 구성(항목 · 명·비율 / 메인+신청 막대 / 메인·신청 수), 꼬리길 색 */
+/* 접속현황 기기·지역 v0.4.17 — frontend-go-fishing 과 같은 구성(항목 · 명·비율 / 메인+신청 막대 / 메인·신청 수), 오늘의하루 색 */
 .vz-seglist { margin: 14px 0 4px; } .vz-seglist h4 { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--ink); }
 .vz-segrow { padding: 8px 0; border-bottom: 1px dashed var(--line); }
 .vz-segk { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .vz-segk b { color: var(--ink); }
