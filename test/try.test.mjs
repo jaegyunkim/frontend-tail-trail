@@ -222,3 +222,10 @@ test('글꼴: 사용자 화면(첫 화면·체험·가입)은 Pretendard 하나�
     assert.match(h, /<link rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net" crossorigin>/, f);
   }
 });
+test('서비스워커: 그림은 설치 때 한꺼번에 받지 않고, 앱 배포와 따로인 그림 캐시에 화면에 나온 것만 담는다. 등록은 페이지 로드 뒤', () => {
+  const sw = read('sw.js');
+  assert.match(sw, /const SHELL = \['\.\/', '\.\/manifest\.webmanifest', '\.\/assets\/icon\.svg'\];/);
+  assert.match(sw, /ART_CACHE = `tailtrail-art-v\$\{ART_REV\}`/); assert.match(sw, /k !== CACHE && k !== ART_CACHE/);
+  assert.match(sw, /if \(isArt\(u\)\)/);
+  for (const f of ['try.js', 'app.js']) assert.match(read(f), /addEventListener\('load', reg, \{ once: true \}\)/, f);
+});

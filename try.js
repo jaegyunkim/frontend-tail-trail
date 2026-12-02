@@ -501,4 +501,5 @@ function renderTry(p, who = dogBody()) {
   $('#tryResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 drawDog(); drawLeft();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// 서비스 워커는 페이지를 다 받은 뒤 등록(첫 화면을 받는 동안 설치가 끼어들지 않게)
+if ('serviceWorker' in navigator && location.protocol === 'https:') { const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {}); if (document.readyState === 'complete') reg(); else addEventListener('load', reg, { once: true }); }

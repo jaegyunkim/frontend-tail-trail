@@ -159,7 +159,7 @@ test('수정 창: 특성이 바뀌면 후보 다시 계산, 고른 그림이 새
   // 소형은 같은 크기 그림을 이웃 크기(코기)보다 먼저
   assert.ok(app.characterCandidates({ size: 'small', age: 'puppy' }).every(c => c.breed !== 'corgi'));
 });
-test('서비스워커가 미리 받아 두는 캐리커처 파일이 모두 있다', () => {
+test('서비스워커 그림 캐시에 담을 수 있는 캐리커처 파일이 모두 있다', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const names = [...sw.match(/const CARICATURES = \[([^\]]+)\]/)[1].matchAll(/'([a-z0-9-]+)'/g)].map(m => m[1]);
   assert.equal(names.length, 43);
@@ -339,7 +339,7 @@ test('#34 최종 3장: 프렌치불독 노령·차우차우 성견/아기 연결
   // 캐리커처 주소의 판 번호로 브라우저 캐시를 갱신
   assert.equal(app.caricatureSrc('chow-chow-senior'), 'assets/caricatures/chow-chow-senior.webp?v=4');
   assert.equal(app.caricatureSrc('chow-chow'), 'assets/caricatures/chow-chow.webp?v=4');
-  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.match(sw, /cache: 'reload'/, '서비스워커 미리 받기는 HTTP 캐시를 건너뜀');
+  const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); assert.match(sw, /cache: 'reload'/, '서비스워커 미리 받기는 HTTP 캐시를 건너뜀'); assert.match(sw, new RegExp(`ART_REV = ${4}`), '그림 판 번호는 앱과 서비스워커가 같다');
 });
 
 test('#37 결측 거리·나이 안내: 거리 모르면 표시 안 함, "바로 앞"은 0.25km 이하만, 성견/노령견 표기가 겹치지 않음', () => {
